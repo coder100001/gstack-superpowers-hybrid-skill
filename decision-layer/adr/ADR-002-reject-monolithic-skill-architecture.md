@@ -1,26 +1,26 @@
-# ADR-002: 拒绝单体技能架构
+# ADR-002: Reject Monolithic Skill Architecture
 
-- **状态**: ✅ 活跃
-- **日期**: 2025-11-22
-- **影响范围**: skills/
+- **Status**: ✅ Active
+- **Date**: 2025-11-22
+- **Scope**: skills/
 
-## 背景
+## Context
 
-初始方案采用单个大型技能文件承载所有功能，导致单次会话上下文消耗过大（> 50KB token），加载缓慢，且修改任意部分都需要重新验证整个技能文件。
+The initial approach used a single large skill file to carry all functionality. This caused excessive context consumption in a single session (> 50KB of tokens), slow loading, and a requirement to re-validate the entire skill file whenever any part was modified.
 
-## 决策
+## Decision
 
-拒绝单体技能架构，改为**模块化技能架构**：
+Reject the monolithic skill architecture in favor of a **modular skill architecture**:
 
-- 技能按领域独立组织为单独文件
-- 每个技能文件聚焦单一职责
-- 技能间通过明确接口通信
-- 按需加载，不一次性全量注入
+- Skills are organized independently by domain into separate files
+- Each skill file focuses on a single responsibility
+- Skills communicate through explicit interfaces
+- Skills are loaded on demand rather than all injected at once
 
-## 后果
+## Consequences
 
-- **正面**: 上下文消耗显著降低（单模块 < 10KB）
-- **正面**: 技能可独立开发、测试和迭代
-- **正面**: 修改局部不影响全局
-- **负面**: 需要额外的技能路由和调度机制
-- **负面**: 文件数量增加，管理复杂度上升
+- **Positive**: Context consumption is significantly reduced (single module < 10KB)
+- **Positive**: Skills can be developed, tested, and iterated independently
+- **Positive**: Local changes do not affect the whole system
+- **Negative**: An additional skill routing and orchestration mechanism is required
+- **Negative**: More files increase management complexity

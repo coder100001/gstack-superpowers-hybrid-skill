@@ -1,19 +1,21 @@
-# 专用指令参考
+# Command Compatibility Shims
 
-> 本目录为向后兼容保留的指令映射。所有功能入口为 [gs-hybrid-v3](../skills/hybrid/gs-hybrid-v3/SKILL.md)。
+This directory contains backwards-compatible command files. The primary entry point for the hybrid workflow is [gs-hybrid-v3](../skills/hybrid/gs-hybrid-v3/SKILL.md), which uses the five phases `DEFINE → PLAN → IMPLEMENT → VALIDATE → SHIP`.
 
-## 快捷指令
+## Available command files
 
-| 指令 | 功能 | 触发阶段 | 命令文件 |
-|------|------|---------|---------|
-| `/plan` | 规划流程 | 新功能开发前 | — |
-| `/brainstorm` | 头脑风暴 | DISCOVERY | [brainstorm.md](./brainstorm.md) |
-| `/write-plan` | 编写计划 | TASK_DECOMPOSITION | [write-plan.md](./write-plan.md) |
-| `/execute-plan` | 执行计划 | IMPLEMENTATION | [execute-plan.md](./execute-plan.md) |
-| `/review` | 代码审查 | SELF_REVIEW | — |
-| `/test` | 测试驱动 | IMPLEMENTATION | — |
-| `/qa` | 质量保证 | QA | — |
-| `/debug` | 调试助手 | 异常处理 | — |
-| `/refactor` | 重构建议 | 任何阶段 | — |
+| Command file | Status | Replacement |
+|---|---|---|
+| `brainstorm.md` | Deprecated | `superpowers:brainstorming` |
+| `write-plan.md` | Deprecated | `superpowers:writing-plans` |
+| `execute-plan.md` | Deprecated | `superpowers:executing-plans` |
 
-> **注意**: 标记 `—` 的指令由 SKILL.md 路由表直接映射到对应技能，无需独立命令文件。
+These command files are compatibility shims. They should not be used as the basis for new workflow behavior.
+
+## Recommended usage
+
+1. Use `gs-hybrid-v3` as the workflow entry point.
+2. Let the skill router select the relevant Superpowers or GStack skill for the current phase.
+3. Use harness-native skill invocation rather than maintaining a separate command taxonomy.
+
+See [schema/skill-routes.yaml](../schema/skill-routes.yaml) for the machine-readable routing rules.

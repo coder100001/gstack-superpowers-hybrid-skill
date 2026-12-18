@@ -1,7 +1,7 @@
 # Common Rules (All Languages)
 
-> **模块**: 编码规则 · **ID 前缀**: `SEC-*` / `DOC-*` / `ORG-*`
-> **跨语言通用** — 适用于所有技术栈
+> **Module**: Coding Standards · **ID Prefix**: `SEC-*` / `DOC-*` / `ORG-*`
+> **Cross-Language** — Applies to all technology stacks
 
 ---
 
@@ -9,9 +9,9 @@
 
 | Category | ID Range | Count | Severity Mix |
 |:---------|:---------|:-----:|:-------------|
-| 安全编码 | SEC-001 ~ SEC-006 | 6 | 6 error / 0 warning / 0 info |
-| 文档规范 | DOC-001 ~ DOC-004 | 4 | 0 error / 2 warning / 2 info |
-| 代码组织 | ORG-001 ~ ORG-004 | 4 | 0 error / 3 warning / 1 info |
+| Secure Coding | SEC-001 ~ SEC-006 | 6 | 6 error / 0 warning / 0 info |
+| Documentation Standards | DOC-001 ~ DOC-004 | 4 | 0 error / 2 warning / 2 info |
+| Code Organization | ORG-001 ~ ORG-004 | 4 | 0 error / 3 warning / 1 info |
 
 ---
 
@@ -50,4 +50,4 @@
 
 ---
 
-**关联**: [index.md](./index.md) · [ai-red-lines.md](./ai-red-lines.md)
+**Related Files**: [index.md](./index.md) · [ai-red-lines.md](./ai-red-lines.md)

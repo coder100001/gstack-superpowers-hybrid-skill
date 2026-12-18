@@ -1,154 +1,154 @@
 # Product Deliberation Protocol
 
-> **层**: Decision Layer · **职责**: 产品视角多维度审议
-> **触发条件**: L2+ 任务、涉及产品特性变更、用户要求产品评审
-> **前置状态**: REQUIREMENT_LOCK · **后置状态**: TASK_DECOMPOSITION
+> **Layer**: Decision Layer · **Responsibility**: Multi-dimensional product review
+> **Triggers**: L2+ tasks, product feature changes, or user-requested product review
+> **Entry State**: REQUIREMENT_LOCK · **Exit State**: TASK_DECOMPOSITION
 
 ---
 
-## 1. 审议维度
+## 1. Review Dimensions
 
-> **AI 是分析引擎，不是角色扮演者。**
+> **AI is an analysis engine, not a role-player.**
 >
-> 本协议定义的是**审议维度**（Review Dimensions），而非角色。AI 应按维度输出事实和风险评估，禁止生成任何模拟角色对话的内容。
+> This protocol defines **review dimensions**, not roles. The AI must output facts and risk assessments dimension by dimension and must not generate any simulated role dialogue.
 
-每次产品审议必须包含以下五个决策维度。每个维度代表一个独立的关注点。
+Each product review must cover the following five decision dimensions. Each dimension represents an independent area of concern.
 
-| 维度 | 审议重点 | 否决条件 |
+| Dimension | Review Focus | Rejection Criteria |
 |:-----|:---------|:---------|
-| **Business Value 维度** | 业务价值对齐、市场竞争力、战略优先级、长期规划 | 偏离产品战略的方案 |
-| **User Impact 维度** | 用户影响范围、用户体验、易用性、可访问性 | 损害用户利益的方案 |
-| **Scope Management 维度** | 范围合理性、功能必要性、最小可行性、依赖关系 | 范围过大或过小的方案 |
-| **ROI 维度** | 投资回报、成本预估、收益测算、机会成本 | ROI 不合理的方案 |
-| **Timeline 维度** | 时间规划、里程碑设定、交付节奏、资源匹配 | 时间安排不合理的方案 |
+| **Business Value Dimension** | Business value alignment, market competitiveness, strategic priority, long-term planning | Proposals that deviate from product strategy |
+| **User Impact Dimension** | User impact scope, user experience, usability, accessibility | Proposals that harm user interests |
+| **Scope Management Dimension** | Scope reasonableness, feature necessity, minimum viability, dependencies | Proposals whose scope is too large or too small |
+| **ROI Dimension** | Return on investment, cost estimates, benefit projections, opportunity cost | Proposals with unreasonable ROI |
+| **Timeline Dimension** | Timeline planning, milestone setting, delivery cadence, resource fit | Proposals with unreasonable schedules |
 
 ---
 
-## 2. 审议流程
+## 2. Review Process
 
-### 2.1 前置输入
+### 2.1 Upfront Inputs
 
-在开始审议前，必须加载以下上下文：
-- 已确认的需求文档（来自 DISCOVERY 阶段）
-- 产品路线图
-- 用户研究数据
-- 竞品分析
-- 项目约束契约（project-spec）
+Before starting the review, the following context must be loaded:
+- Confirmed requirements document (from the DISCOVERY stage)
+- Product roadmap
+- User research data
+- Competitive analysis
+- Project constraint contract (project-spec)
 
-### 2.2 审议步骤
+### 2.2 Review Steps
 
 ```
-Step 1: 方案陈述（5分钟）
-  └─ 提案方陈述产品方案，包括价值主张、目标用户、功能范围
+Step 1: Proposal Presentation (5 minutes)
+  └─ The proposer presents the product proposal, including the value proposition, target users, and feature scope
 
-Step 2: 各维度质询（每维度 3-5 分钟）
-  ├─ Business Value 维度: 这个方案如何支撑产品战略？市场机会有多大？
-  ├─ User Impact 维度: 目标用户是谁？他们的痛点是什么？用户体验如何？
-  ├─ Scope Management 维度: 范围是否合理？哪些是MVP功能？哪些可以延后？
-  ├─ ROI 维度: 开发成本是多少？收益如何？投资回收期多久？
-  └─ Timeline 维度: 时间规划是否合理？里程碑如何设定？
+Step 2: Dimension-by-Dimension Inquiry (3-5 minutes per dimension)
+  ├─ Business Value Dimension: How does this proposal support product strategy? How large is the market opportunity?
+  ├─ User Impact Dimension: Who are the target users? What are their pain points? What is the user experience?
+  ├─ Scope Management Dimension: Is the scope reasonable? Which features are MVP features? Which can be deferred?
+  ├─ ROI Dimension: What is the development cost? What is the expected return? What is the payback period?
+  └─ Timeline Dimension: Is the timeline reasonable? How are milestones set?
 
-Step 3: 价值-风险矩阵
-  └─ 评估每个功能的价值与实施难度，进行优先级排序
+Step 3: Value-Risk Matrix
+  └─ Assess the value and implementation difficulty of each feature, then prioritize them
 
-Step 4: 决策表决
-  ├─ Approved: 方案通过，进入 TASK_DECOMPOSITION
-  ├─ Conditional: 方案有条件通过，需调整范围或优先级
-  └─ Rejected: 方案被否决，需重新定义产品方向
+Step 4: Decision Vote
+  ├─ Approved: The proposal passes and moves to TASK_DECOMPOSITION
+  ├─ Conditional: The proposal passes conditionally and requires scope or priority adjustments
+  └─ Rejected: The proposal is rejected and requires redefining the product direction
 ```
 
-### 2.3 审议规则
+### 2.3 Review Rules
 
-- 每个维度独立输出结论，不可互相替代
-- "Approved" 要求所有维度无 Critical 级别异议
-- "Conditional" 要求所有维度无原则性反对，仅需调整细节
-- "Rejected" 任一维度投出否决票即触发
-- 审议期间禁止讨论技术实现细节
-
----
-
-## 3. 必讨论项
-
-### 3.1 业务价值 (Business Value)
-- 解决的核心问题是什么？
-- 如何衡量成功？关键指标是什么？
-- 对现有业务的影响是增强还是替代？
-- 是否符合公司的长期战略目标？
-
-### 3.2 用户影响 (User Impact)
-- 目标用户群体是谁？画像如何？
-- 用户痛点的严重程度？
-- 采用门槛是多少？学习曲线如何？
-- 是否需要用户迁移？迁移成本如何？
-
-### 3.3 范围管理 (Scope Management)
-- MVP 功能是什么？
-- 哪些功能是核心？哪些是锦上添花？
-- 范围边界在哪里？如何防止范围蔓延？
-- 依赖关系是什么？前置条件有哪些？
-
-### 3.4 投资回报 (ROI)
-- 开发成本预估（人天/人月）？
-- 运维成本预估？
-- 预期收益（直接/间接）？
-- 投资回收期？
-- 机会成本是什么？不做这个会失去什么？
-
-### 3.5 时间规划 (Timeline)
-- 关键里程碑是什么？
-- 交付节奏如何？迭代周期多长？
-- 资源是否匹配？是否需要增配？
-- 风险缓冲时间是多少？
-- 如何应对延期？
-
-### 3.6 市场竞争 (Market)
-- 竞品如何？我们的差异化是什么？
-- 市场时机是否合适？
-- 是否有先发优势？
-- 进入壁垒是什么？
-
-### 3.7 数据驱动 (Data)
-- 需要收集哪些数据？
-- 如何进行 A/B 测试？
-- 成功指标是什么？
-- 如何进行数据分析和反馈？
+- Each dimension must produce an independent conclusion; dimensions cannot substitute for one another
+- "Approved" requires that no dimension has a Critical-level objection
+- "Conditional" requires that no dimension has a principled objection, with only details needing adjustment
+- "Rejected" is triggered if any dimension casts a veto
+- Technical implementation details must not be discussed during the review
 
 ---
 
-## 4. 输出工件
+## 3. Required Discussion Topics
 
-审议完成后必须产出的工件：
+### 3.1 Business Value
+- What core problem does this solve?
+- How will success be measured? What are the key metrics?
+- Does it enhance or replace existing business processes?
+- Does it align with the company's long-term strategic goals?
+
+### 3.2 User Impact
+- Who are the target user groups? What are their personas?
+- How severe are the user pain points?
+- What is the adoption barrier? What is the learning curve?
+- Will users need to migrate? What is the migration cost?
+
+### 3.3 Scope Management
+- What are the MVP features?
+- Which features are core, and which are nice-to-have?
+- Where are the scope boundaries? How will scope creep be prevented?
+- What are the dependencies? What are the prerequisites?
+
+### 3.4 ROI
+- Estimated development cost (person-days/person-months)?
+- Estimated operational cost?
+- Expected returns (direct/indirect)?
+- Payback period?
+- What is the opportunity cost? What will be lost if this is not done?
+
+### 3.5 Timeline
+- What are the key milestones?
+- What is the delivery cadence? How long are the iteration cycles?
+- Are resources sufficient? Is additional staffing needed?
+- How much risk buffer time is there?
+- How will delays be handled?
+
+### 3.6 Market
+- Who are the competitors? What is our differentiation?
+- Is the market timing right?
+- Is there a first-mover advantage?
+- What are the barriers to entry?
+
+### 3.7 Data
+- What data needs to be collected?
+- How will A/B testing be conducted?
+- What are the success metrics?
+- How will data analysis and feedback be handled?
+
+---
+
+## 4. Output Artifacts
+
+Artifacts that must be produced after the review is complete:
 
 ```
 1. Product Decision Record (PDR)
-   ├─ 标题: [日期] <产品决策名称>
-   ├─ 状态: Approved | Deprecated | Superseded
-   ├─ 背景: 需要决策的问题
-   ├─ 方案: 选中的方案描述
-   ├─ 被否决方案: 替代方案及否决理由
-   ├─ 价值主张: 核心价值及衡量指标
-   ├─ 范围定义: MVP 及后续规划
-   └─ 成功标准: 可量化的成功指标
+   ├─ Title: [Date] <Product Decision Name>
+   ├─ Status: Approved | Deprecated | Superseded
+   ├─ Context: The problem requiring a decision
+   ├─ Proposal: Description of the selected proposal
+   ├─ Rejected Options: Alternative proposals and reasons for rejection
+   ├─ Value Proposition: Core value and measurement metrics
+   ├─ Scope Definition: MVP and follow-up plans
+   └─ Success Criteria: Quantifiable success metrics
 
-2. 审议结论摘要
-   ├─ 决策: Approved / Conditional / Rejected
-   ├─ 批准条件: (Conditional 时) 需满足的具体条件
-   ├─ 优先级矩阵: 功能价值-难度矩阵
-   ├─ 路线图规划: 里程碑及交付计划
-   └─ 未解决争议: 需要进一步讨论的事项
+2. Review Conclusion Summary
+   ├─ Decision: Approved / Conditional / Rejected
+   ├─ Approval Conditions: (when Conditional) Specific conditions that must be met
+   ├─ Priority Matrix: Feature value-difficulty matrix
+   ├─ Roadmap: Milestones and delivery plan
+   └─ Open Issues: Matters requiring further discussion
 ```
 
 ---
 
-## 5. 红线规则
+## 5. Red-Line Rules
 
-审议过程中的禁止行为：
-- 讨论具体技术实现 —— 这是架构审议的职责
-- 跳过某个决策维度 —— 五个维度缺一不可（L3）；L2 至少 3 维度
-- 用"以后再说"绕过范围管理 —— 范围必须在审议阶段明确
-- 审议未完成即开始设计 —— 这是状态机违规
-- 口头共识替代书面 PDR —— 所有决策必须有记录
+Prohibited actions during the review:
+- Discussing concrete technical implementation — that is the responsibility of architecture review
+- Skipping a decision dimension — all five dimensions are required (L3); L2 requires at least 3
+- Using "we'll deal with it later" to bypass scope management — scope must be clarified during the review
+- Starting design before the review is complete — this is a state machine violation
+- Substituting verbal consensus for a written PDR — all decisions must be recorded
 
 ---
 
-**关联文件**: [architecture-review](./architecture-review.md) · [project-spec](../../context-layer/specs/project-spec.md) · [ADR-001](../../decision-layer/adr/ADR-001-initial-architecture-framework.md)
+**Related Files**: [architecture-review](./architecture-review.md) · [project-spec](../../context-layer/specs/project-spec.md) · [ADR-001](../../decision-layer/adr/ADR-001-initial-architecture-framework.md)

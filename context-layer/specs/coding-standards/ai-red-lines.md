@@ -1,7 +1,7 @@
 # AI Behavior Red Lines
 
-> **模块**: 编码规则 · **ID 前缀**: `AI-*`
-> **所有语言通用** — 这些约束适用于任何技术栈
+> **Module**: Coding Standards · **ID Prefix**: `AI-*`
+> **Universal Across Languages** — These constraints apply to any technology stack
 
 ---
 
@@ -30,4 +30,4 @@ If any AI-R rule is violated during implementation:
 
 ---
 
-**关联**: [index.md](./index.md) · [common.md](./common.md) · [extension-guide.md](./extension-guide.md)
+**Related Files**: [index.md](./index.md) · [common.md](./common.md) · [extension-guide.md](./extension-guide.md)

@@ -2,43 +2,43 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ai-response.schema.json",
   "title": "AI Response",
-  "description": "AI 响应的标准输出格式",
+  "description": "Standard output format for AI responses",
   "type": "object",
   "required": ["status_bar", "content", "timestamp"],
   "properties": {
     "status_bar": {
       "type": "object",
-      "description": "状态栏",
+      "description": "Status bar",
       "required": ["state", "progress"],
       "properties": {
         "state": {
           "type": "string",
-          "description": "当前状态"
+          "description": "Current state"
         },
         "progress": {
           "type": "string",
-          "description": "任务进度"
+          "description": "Task progress"
         },
         "frozen_items": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "冻结项列表"
+          "description": "List of frozen items"
         }
       }
     },
     "content": {
       "type": "object",
-      "description": "响应内容",
+      "description": "Response content",
       "properties": {
         "summary": {
           "type": "string",
-          "description": "摘要"
+          "description": "Summary"
         },
         "details": {
           "type": "string",
-          "description": "详细内容（Markdown 格式）"
+          "description": "Detailed content in Markdown"
         },
         "sections": {
           "type": "array",
@@ -47,15 +47,15 @@
             "properties": {
               "title": {
                 "type": "string",
-                "description": "章节标题"
+                "description": "Section title"
               },
               "content": {
                 "type": "string",
-                "description": "章节内容"
+                "description": "Section content"
               }
             }
           },
-          "description": "分章节内容"
+          "description": "Sectioned content"
         }
       }
     },
@@ -68,11 +68,11 @@
           "type": {
             "type": "string",
             "enum": ["confirm", "choice", "input", "review"],
-            "description": "动作类型"
+            "description": "Action type"
           },
           "description": {
             "type": "string",
-            "description": "动作描述"
+            "description": "Action description"
           },
           "options": {
             "type": "array",
@@ -81,19 +81,19 @@
               "properties": {
                 "label": {
                   "type": "string",
-                  "description": "选项标签"
+                  "description": "Option label"
                 },
                 "value": {
                   "type": "string",
-                  "description": "选项值"
+                  "description": "Option value"
                 }
               }
             },
-            "description": "选项列表（用于 choice 类型）"
+            "description": "Option list for actions of type choice"
           }
         }
       },
-      "description": "需要用户执行的动作"
+      "description": "Actions requiring user input"
     },
     "artifacts": {
       "type": "array",
@@ -102,43 +102,43 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "产物类型"
+            "description": "Artifact type"
           },
           "path": {
             "type": "string",
-            "description": "产物路径"
+            "description": "Artifact path"
           },
           "description": {
             "type": "string",
-            "description": "产物描述"
+            "description": "Artifact description"
           }
         }
       },
-      "description": "产出物列表"
+      "description": "List of deliverables"
     },
     "metadata": {
       "type": "object",
-      "description": "元数据",
+      "description": "Metadata",
       "properties": {
         "level": {
           "type": "string",
           "enum": ["L1", "L2", "L3"],
-          "description": "复杂度级别"
+          "description": "Complexity level"
         },
         "session_id": {
           "type": "string",
-          "description": "会话 ID"
+          "description": "Session ID"
         },
         "task_id": {
           "type": "string",
-          "description": "任务 ID"
+          "description": "Task ID"
         }
       }
     },
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "时间戳 (ISO 8601)"
+      "description": "Timestamp (ISO 8601)"
     }
   },
   "additionalProperties": false

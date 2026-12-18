@@ -1,67 +1,67 @@
 # Context Hydration Protocol
 
-> **层**: Bridges · **方向**: Context Layer → Execution Layer
-> **触发条件**: 任何实现工作开始前、session restart 后
-> **强制规则**: 注水完成前禁止进入 Execution Layer
+> **Layer**: Bridges · **Direction**: Context Layer → Execution Layer
+> **Trigger**: Before any implementation work begins and after a session restart
+> **Mandatory Rule**: Do not enter the Execution Layer until context hydration is complete
 
 ---
 
-## 1. 目的
+## 1. Purpose
 
-Context Hydration（上下文注水）是连接 Context Layer 和 Execution Layer 的强制性桥接协议。
+Context Hydration is the mandatory bridge protocol connecting the Context Layer and the Execution Layer.
 
-当 AI 收到实现任务时，其上下文窗口是一个空白状态。如果不显式加载上下文契约，AI 将依赖自身训练数据的通用知识而非项目特定的约束做决策，这正是 "context drift"（上下文漂移）的根源。
+When an AI receives an implementation task, its context window starts blank. Without explicitly loading the context contract, the AI will rely on general knowledge from its training data instead of project-specific constraints when making decisions. This is the root cause of "context drift."
 
-**本协议强制：在执行任何实现工作前，必须完成上下文加载和确认。**
+**This protocol mandates that context loading and confirmation be completed before any implementation work begins.**
 
 ---
 
-## 2. 可注水资产清单
+## 2. Hydratable Asset Inventory
 
-所有实现工作开始前需要加载的上下文资产：
+Context assets that must be loaded before any implementation work begins:
 
-| 资产 | 路径 | 优先级 | 更新频率 | 加载方式 |
+| Asset | Path | Priority | Update Frequency | Loading Method |
 |:-----|:-----|:-------|:---------|:---------|
-| 项目约束 | `context-layer/specs/project-spec.md` | P0 | 项目级 | 首次加载后缓存 |
-| 架构约束 | `context-layer/specs/architecture-spec.md` | P0 | 决策更新时 | 每次重新加载 |
-| API 约束 | `context-layer/specs/api-spec.md` | P0 | 决策更新时 | 每次重新加载 |
-| 测试约束 | `context-layer/specs/test-spec.md` | P0 | 决策更新时 | 每次重新加载 |
-| 约束清单 | `context-layer/specs/constraints-spec.md` | P0 | 决策更新时 | 每次重新加载 |
-| 领域边界 | `context-layer/specs/domain-boundaries.md` | P0 | 决策更新时 | 每次重新加载 |
-| 编码标准 | `context-layer/specs/coding-standards/index.md` | P0 | 规则变更时 | 每次重新加载 |
-| ADR 历史 | `decision-layer/adr/` 目录 | P0 | 决策更新时 | 仅加载活跃 ADR |
-| 任务清单 | `specs/plans/tasks.md` | P1 | 任务分解时 | 每次重新加载 |
-| 工作流状态 | `artifacts/workflow-state.md` | P1 | 状态变更时 | 由 `governance/lib/state-manager.sh` 统一管理 |
-| 项目配置 | `project-config.yml` | P2 | 项目级 | 首次加载后缓存 |
+| Project constraints | `context-layer/specs/project-spec.md` | P0 | Project-level | Cached after first load |
+| Architecture constraints | `context-layer/specs/architecture-spec.md` | P0 | When decisions are updated | Reload every time |
+| API constraints | `context-layer/specs/api-spec.md` | P0 | When decisions are updated | Reload every time |
+| Test constraints | `context-layer/specs/test-spec.md` | P0 | When decisions are updated | Reload every time |
+| Constraint inventory | `context-layer/specs/constraints-spec.md` | P0 | When decisions are updated | Reload every time |
+| Domain boundaries | `context-layer/specs/domain-boundaries.md` | P0 | When decisions are updated | Reload every time |
+| Coding standards | `context-layer/specs/coding-standards/index.md` | P0 | When rules change | Reload every time |
+| ADR history | `decision-layer/adr/` directory | P0 | When decisions are updated | Load active ADRs only |
+| Task list | `specs/plans/tasks.md` | P1 | When tasks are decomposed | Reload every time |
+| Workflow state | `artifacts/workflow-state.md` | P1 | When state changes | Managed centrally by `governance/lib/state-manager.sh` |
+| Project configuration | `project-config.yml` | P2 | Project-level | Cached after first load |
 
-### 优先级说明
+### Priority Definitions
 
-- **P0**: 必须在进入 Execution Layer 前加载，缺失则阻断
-- **P1**: 应在 Execution Layer 启动时加载，缺失不阻断但记录警告
-- **P2**: 按需加载，非必需
+- **P0**: Must be loaded before entering the Execution Layer; missing assets block entry
+- **P1**: Should be loaded when the Execution Layer starts; missing assets do not block entry but must be logged as warnings
+- **P2**: Load on demand; optional
 
-### Token 预算机制
+### Token Budget
 
-注水会占用上下文窗口，需按复杂度级别控制加载量：
+Context hydration consumes context window space, so the amount loaded must be controlled by complexity level:
 
-| 级别 | 加载范围 | 预估 Token 消耗 | 策略 |
+| Level | Load Scope | Estimated Token Usage | Strategy |
 |:-----|:---------|:---------------|:-----|
-| **L1** | P0 项（1-2） | ~1,500 tokens | 仅加载当前任务直接相关的 spec 条款，引述 2 条核心约束即可 |
-| **L2** | P0 + P1 项（1-4） | ~3,000 tokens | 加载项目 spec + 架构 spec + 相关 ADR，每项引述 2-3 条 |
-| **L3** | 全部项（1-7） | ~5,000 tokens | 完整加载，每项引述 3 条，含完整约束清单和领域边界 |
+| **L1** | P0 items (1-2) | ~1,500 tokens | Load only spec clauses directly relevant to the current task; quote 2 core constraints |
+| **L2** | P0 + P1 items (1-4) | ~3,000 tokens | Load project spec + architecture spec + relevant ADRs; quote 2-3 constraints from each |
+| **L3** | All items (1-7) | ~5,000 tokens | Load everything fully; quote 3 constraints from each, including the full constraint inventory and domain boundaries |
 
-**预算超限处理**：
-- 如果注水后剩余上下文不足以完成实现任务（预估 < 4,000 tokens），优先保留 P0 项，P1/P2 项改为摘要引用
-- ADR 历史仅加载与当前任务相关的记录（按 ADR 标题/标签过滤），而非全量加载
-- coding-standards 仅加载当前语言相关的规则子集
+**Handling Budget Overflow**:
+- If remaining context after hydration is insufficient to complete the implementation task (estimated < 4,000 tokens), prioritize P0 items and replace P1/P2 items with summary references
+- For ADR history, load only records relevant to the current task (filter by ADR title/tag) instead of loading everything
+- For coding-standards, load only the subset of rules relevant to the current language
 
 ---
 
-## 3. 资产格式规范
+## 3. Asset Format Specification
 
-### 3.1 版本标识
+### 3.1 Version Identifier
 
-每个注水资产文件必须包含版本标识：
+Each hydrated asset file must include a version identifier:
 
 ```yaml
 ---
@@ -73,197 +73,199 @@ hydration:
 ---
 ```
 
-### 3.2 变更追踪
+### 3.2 Change Tracking
 
-资产文件尾部必须包含变更历史：
+Each asset file must include a change history at the end:
 
 ```markdown
 ---
 
-## 变更历史
+## Change History
 
-| 版本 | 日期 | 变更内容 | ADR |
+| Version | Date | Changes | ADR |
 |:----|:-----|:---------|:----|
-| 1.0.0 | 2026-05-01 | 初始创建 | — |
-| 1.1.0 | 2026-05-10 | 新增并发规则章节 | ADR-005 |
-| 1.2.0 | 2026-05-16 | 新增安全约束章节 | ADR-008 |
+| 1.0.0 | 2026-05-01 | Initial creation | — |
+| 1.1.0 | 2026-05-10 | Added concurrency rules section | ADR-005 |
+| 1.2.0 | 2026-05-16 | Added security constraints section | ADR-008 |
 ```
 
-### 3.3 资产发现
+### 3.3 Asset Discovery
 
-按以下顺序发现可用资产：
+Discover available assets in the following order:
 
 ```
-1. 检查 context-layer/specs/ 目录
-2. 检查 decision-layer/adr/ 目录
-3. 检查 artifacts/ 目录
-4. 检查 specs/plans/ 目录
-5. 检查 project-config.yml（根目录）
+1. Check the context-layer/specs/ directory
+2. Check the decision-layer/adr/ directory
+3. Check the artifacts/ directory
+4. Check the specs/plans/ directory
+5. Check project-config.yml (in the project root)
 ```
 
-每个目录发现失败时记录日志但不阻断流程——仅 P0 资产的缺失会触发阻断。
+If discovery fails for any directory, log it without blocking the process—only the absence of a P0 asset triggers a block.
 
 ---
 
-## 4. 加载验证（强制引述）
+## 4. Load Verification (Mandatory Quotation)
 
-> **单一真相源**: 引述规则的定义以本节为准。[03-implement.md](../skills/hybrid/gs-hybrid-v3/modules/03-implement.md) 中的引述规则引用本协议。
+> **Single Source of Truth**: The quotation rules are defined in this section. The quotation rules in [03-implement.md](../skills/hybrid/gs-hybrid-v3/modules/03-implement.md) reference this protocol.
 
-每加载一项后，AI **必须引述具体约束条款作为证明**，而非仅声明"已加载"：
+After loading each item, the AI **must quote specific constraint clauses as evidence**, rather than merely claiming it has "loaded" them:
 
 ```
-✅ 已加载 project-spec.md：
-  - 架构风格: "Layered Architecture + Hybrid Integration Pattern"
-  - 依赖方向: "外层依赖内层，领域层独立，实现依赖抽象"
-  - 禁止模式: "禁止使用 any / interface{} 作为公开 API 参数类型"
+✅ Loaded project-spec.md:
+  - Architecture style: "Layered Architecture + Hybrid Integration Pattern"
+  - Dependency direction: "Outer layers depend on inner layers; the domain layer is independent; implementations depend on abstractions"
+  - Prohibited pattern: "Do not use any / interface{} as public API parameter types"
 ```
 
-**引述规则**：
-1. 必须使用**原文引述**（用引号包裹），而非概括性描述
-2. 每个加载项至少引述 **2-3 条具体约束**（L1 可减至 2 条）
-3. 引述内容必须来自实际文件，禁止编造
+**Quotation Rules**:
+1. Use **verbatim quotations** (enclosed in quotation marks) from the source, rather than high-level summaries
+2. Quote at least **2-3 specific constraints** per loaded item (L1 may reduce this to 2)
+3. Quotations must come from actual files; fabrication is prohibited
 
-**错误示例**（不可接受）：
+**Incorrect Example** (unacceptable):
 ```
-❌ 已加载 project-spec.md：理解了项目约束
-❌ 已加载 project-spec.md：架构风格正确，依赖方向清晰
-```
-
-**正确示例**（必须遵循）：
-```
-✅ 已加载 project-spec.md：
-  - 架构风格: "Layered Architecture + Hybrid Integration Pattern"
-  - 模块组织: "按功能域（Domain-oriented）组织"
-  - 禁止模式: "禁止基础设施层依赖业务层"
+❌ Loaded project-spec.md: understood the project constraints
+❌ Loaded project-spec.md: architecture style is correct and dependency direction is clear
 ```
 
-如果有任何一项加载失败（文件不存在、路径错误），必须暂停并报告。
+**Correct Example** (must follow):
+```
+✅ Loaded project-spec.md:
+  - Architecture style: "Layered Architecture + Hybrid Integration Pattern"
+  - Module organization: "Organized by domain (Domain-oriented)"
+  - Prohibited pattern: "Do not let the infrastructure layer depend on the business layer"
+```
+
+If any item fails to load (file does not exist, path is wrong), pause and report it.
 
 ---
 
-## 5. 注水确认模板
+## 5. Context Hydration Confirmation Template
 
-注水完成后，AI 必须明确声明：
+After context hydration is complete, the AI must explicitly declare:
 
 ```
 ✅ Context Hydration Complete
 
-已加载：
-  - project-spec.md: [版本号，必填]
-  - architecture-spec.md: [版本号，必填]
-  - api-spec.md: [版本号，必填]
-  - test-spec.md: [版本号，必填]
-  - ADR history: [N 条活跃记录]
-  - active constraints: [N 条活跃约束]
-  - domain-boundaries.md: [版本号，必填]
-  - coding-standards/index.md: [版本/规则数量]
-  - workflow state: [当前状态]
+Loaded:
+  - project-spec.md: [version, required]
+  - architecture-spec.md: [version, required]
+  - api-spec.md: [version, required]
+  - test-spec.md: [version, required]
+  - ADR history: [N active records]
+  - active constraints: [N active constraints]
+  - domain-boundaries.md: [version, required]
+  - coding-standards/index.md: [version/rule count]
+  - workflow state: [current state]
 
-理解确认：
-  - 架构范围: [简述当前架构约束]
-  - 领域边界: [简述不可越界的域]
-  - 决策冻结: [列举当前冻结项]
+Understanding Confirmation:
+  - Architecture scope: [brief summary of current architecture constraints]
+  - Domain boundaries: [brief summary of boundaries that must not be crossed]
+  - Decision freeze: [list current frozen items]
 
-状态就绪，可以进入 Execution Layer。
+Status is ready; may enter the Execution Layer.
 ```
 
 ---
 
-## 6. 缓存策略
+## 6. Cache Policy
 
-| 资产 | 缓存策略 | 失效条件 |
+| Asset | Cache Policy | Invalidation Conditions |
 |:-----|:---------|:---------|
-| project-spec | 全局缓存（session 级） | ADR 更新、用户手动刷新 |
-| architecture-spec | 每次刷新 | — |
-| domain-boundaries | 每次刷新 | — |
-| ADR 历史 | 缓存索引，按需加载具体 ADR | 新 ADR 创建 |
-| 任务清单 | 每次刷新 | — |
+| project-spec | Global cache (session-level) | ADR updates, manual user refresh |
+| architecture-spec | Refresh every time | — |
+| domain-boundaries | Refresh every time | — |
+| ADR history | Cache index; load specific ADRs on demand | New ADR created |
+| Task list | Refresh every time | — |
 
 ---
 
-## 7. 重新注水触发条件
+## 7. Re-Hydration Triggers
 
-以下情况必须重新执行注水：
+Re-run context hydration in the following situations:
 
-| 触发条件 | 原因 | 操作 |
+| Trigger | Reason | Action |
 |:---------|:-----|:-----|
-| Session restart | 上下文全部丢失 | 完整注水 |
-| Decision Layer 产出新 ADR | 上下文契约变更 | 增量注水（仅加载变更项） |
-| Context Layer 契约更新 | 约束条件变化 | 增量注水 |
-| 切换到不同子系统 | 领域上下文不同 | 完整注水（加载新域契约） |
-| 超过 15 条消息未引用契约 | 上下文漂移风险 | 检查并增量注水 |
+| Session restart | All context is lost | Full context hydration |
+| Decision Layer produces a new ADR | Context contract changes | Incremental context hydration (load only changed items) |
+| Context Layer contract updated | Constraints change | Incremental context hydration |
+| Switch to a different subsystem | Domain context differs | Full context hydration (load the new domain contract) |
+| More than 15 messages without referencing the contract | Risk of context drift | Review and perform incremental context hydration |
 
 ---
 
-## 8. 违规处理
+## 8. Violation Handling
 
-如果检测到未完成注水就进入了实现阶段：
+If implementation begins before context hydration is complete:
 
 ```
 ⚠️ Context Hydration Violation Detected
 
-当前状态: [IMPLEMENTATION / CODING]
-缺少的注水项: [缺失项列表]
+Current state: [IMPLEMENTATION / CODING]
+Missing hydration items: [list of missing items]
 
-立即暂停实现，执行注水。
-已完成代码需对照契约重新审查。
+Pause implementation immediately and perform context hydration.
+Any completed code must be re-reviewed against the contract.
 ```
 
 ---
 
-## 9. 示例
+## 9. Examples
 
-### 正确流程
+### Correct Flow
 
 ```
-用户: 帮我添加用户注册功能
+User: Help me add a user registration feature
 
-AI: 在执行之前，我先完成上下文注水。
+AI: Before proceeding, I will complete context hydration.
 
-✅ 加载 project-spec.md：
-  - 架构：Clean Architecture，依赖方向从外到内
-  - API：RESTful，版本化前缀 /v1/
-  - 禁止：跳过领域层直接操作数据库
+✅ Loaded project-spec.md:
+  - Architecture: Clean Architecture; dependencies point from outer layers to inner layers
+  - API: RESTful with versioned prefix /v1/
+  - Prohibited: Bypassing the domain layer to access the database directly
 
-✅ 加载 architecture-spec.md：
-  - 认证模块使用 JWT，用户模型在 identity 域
-  - 注册流程：Controller → Service → Repository
+✅ Loaded architecture-spec.md:
+  - The authentication module uses JWT; the user model belongs to the identity domain
+  - Registration flow: Controller → Service → Repository
 
-✅ 加载 ADR 历史：
-  - ADR-001: 使用 PostgreSQL 作为主存储
-  - ADR-003: 密码哈希使用 bcrypt
+✅ Loaded ADR history:
+  - ADR-001: Use PostgreSQL as the primary datastore
+  - ADR-003: Use bcrypt for password hashing
 
 ✅ Context Hydration Complete.
 
-架构范围: 用户注册属于 identity domain
-领域边界: identity 不依赖 order/payment 域
-决策冻结: 数据库选型、密码方案已冻结
+Architecture scope: User registration belongs to the identity domain
+Domain boundaries: identity does not depend on the order/payment domains
+Decision freeze: Database selection and password handling are frozen
 
-状态就绪，进入 Execution Layer。
+Status is ready; entering the Execution Layer.
 ```
 
-### 违规示例
+### Violation Example
 
 ```
-用户: 帮我添加用户注册功能
+User: Help me add a user registration feature
 
-AI: 我直接开始编码...
+AI: I'll start coding directly...
 
-❌ 违规：未完成上下文注水即开始实现
-   违反规则：Context Hydration Protocol
+❌ Violation: Started implementation without completing context hydration
+   Violated rule: Context Hydration Protocol
 ```
 
 ---
 
-## 10. 与现有技能的集成
+## 10. Integration with Existing Skills
 
-本协议与以下技能协作：
+This protocol works with the following skills:
 
-- **Superpowers TDD**: 执行层首步骤（红）前必须完成注水
-- **Superpowers verification-before-completion**: 交付前检查注水是否被执行
-- **GStack context-restore/context-save**: 作为契约的持久化/加载后端
-- **gs-hybrid-v3 TASK_DECOMPOSITION**: Plan 确认检查注水是否列为前置条件
+- **Superpowers TDD**: Context hydration must be completed before the Execution Layer's first step (Red)
+- **Superpowers verification-before-completion**: Before delivery, check whether context hydration was performed
+- **GStack context-restore/context-save**: Acts as the persistence/loading backend for contracts
+- **gs-hybrid-v3 TASK_DECOMPOSITION**: Plan confirmation checks whether context hydration is listed as a prerequisite
 
 ---
 
-**关联文件**: [decision-to-context](decision-to-context.md) · [decision-freeze](../governance/decision-freeze.md) · [03-implement.md](../skills/hybrid/gs-hybrid-v3/modules/03-implement.md)
+## Related Files
+
+[decision-to-context](decision-to-context.md) · [decision-freeze](../governance/decision-freeze.md) · [03-implement.md](../skills/hybrid/gs-hybrid-v3/modules/03-implement.md)

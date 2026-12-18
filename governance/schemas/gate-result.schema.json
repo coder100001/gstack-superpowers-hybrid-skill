@@ -2,66 +2,66 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "gate-result.schema.json",
   "title": "Gate Check Result",
-  "description": "Gate 检查结果的标准输出格式",
+  "description": "Standard output format for gate check results",
   "type": "object",
   "required": ["status", "gate_id", "gate_name", "timestamp"],
   "properties": {
     "status": {
       "type": "string",
       "enum": ["pass", "block", "error", "skip"],
-      "description": "Gate 检查状态: pass=通过, block=阻断, error=错误, skip=跳过"
+      "description": "Gate check status: pass, block, error, or skip"
     },
     "gate_id": {
       "type": "string",
       "pattern": "^G[0-9]{3}$",
-      "description": "Gate ID，如 G001, G002"
+      "description": "Gate ID, such as G001 or G002"
     },
     "gate_name": {
       "type": "string",
-      "description": "Gate 名称，如 requirement-lock"
+      "description": "Gate name, such as requirement-lock"
     },
     "message": {
       "type": "string",
-      "description": "检查结果消息"
+      "description": "Check result message"
     },
     "fail_message": {
       "type": "string",
-      "description": "阻断时的失败消息"
+      "description": "Failure message when blocked"
     },
     "remediation": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "修复步骤列表"
+      "description": "List of remediation steps"
     },
     "context": {
       "type": "object",
-      "description": "检查时的上下文信息",
+      "description": "Context information for the check",
       "properties": {
         "from_state": {
           "type": "string",
-          "description": "起始状态"
+          "description": "Source state"
         },
         "to_state": {
           "type": "string",
-          "description": "目标状态"
+          "description": "Target state"
         },
         "level": {
           "type": "string",
           "enum": ["L0", "L1", "L2", "L3"],
-          "description": "复杂度级别"
+          "description": "Complexity level"
         }
       }
     },
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "检查时间戳 (ISO 8601)"
+      "description": "Check timestamp (ISO 8601)"
     },
     "duration_ms": {
       "type": "number",
-      "description": "检查耗时（毫秒）"
+      "description": "Check duration in milliseconds"
     }
   },
   "additionalProperties": false

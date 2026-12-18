@@ -3,8 +3,8 @@
 
 ## Project Identity
 project_name: "gstack-superpowers-hybrid-skill"
-version: "5.0.0"
-description: "AI Engineering Governance System — 三层架构（治理收敛与上下文契约优先级）"
+version: "7.0.0"
+description: "AI Engineering Governance System — layered workflow, context contracts, and governance gates"
 
 ## Runtime
 runtime:

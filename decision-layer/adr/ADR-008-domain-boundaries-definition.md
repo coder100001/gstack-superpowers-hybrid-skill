@@ -1,27 +1,27 @@
-# ADR-008: 领域边界正式定义
+# ADR-008: Formal Definition of Domain Boundaries
 
-- **状态**: ✅ 活跃
-- **日期**: 2026-05-16
-- **影响范围**: context-layer/specs/domain-boundaries.md
+- **Status**: ✅ Active
+- **Date**: 2026-05-16
+- **Scope**: context-layer/specs/domain-boundaries.md
 
-## 背景
+## Context
 
-多个领域共存但缺乏明确的边界定义，导致实践中频繁出现跨域越权访问、隐式依赖和职责重叠。例如技能域直接调用工具域的内部函数，编排域包含业务逻辑。
+Multiple domains coexisted without clearly defined boundaries, leading in practice to frequent unauthorized cross-domain access, implicit dependencies, and overlapping responsibilities. For example, the Skills Domain directly called internal functions in the Tools Domain, and the Orchestration Domain contained business logic.
 
-## 决策
+## Decision
 
-正式定义领域边界和隔离规则：
+Formally define domain boundaries and isolation rules:
 
-- 每个领域独立维护自身状态，通过明确接口通信
-- 跨域通信必须使用结构化数据（JSON 优先）
-- 领域间禁止共享内部状态和直接访问内部数据
-- 每个领域的"禁止"规则明确写入领域契约
-- 新增或修改领域必须通过 Decision Layer 审批
+- Each domain maintains its own state independently and communicates through explicit interfaces
+- Cross-domain communication must use structured data (JSON preferred)
+- Domains are prohibited from sharing internal state or directly accessing internal data
+- Each domain's "prohibited" rules must be explicitly written into its domain contract
+- Adding or modifying a domain requires approval from the Decision Layer
 
-## 后果
+## Consequences
 
-- **正面**: 领域职责清晰，杜绝越权访问
-- **正面**: 领域可独立演进，变更影响局部化
-- **正面**: 新领域加入有章可循
-- **负面**: 严格的隔离规则增加跨域通信的设计成本
-- **负面**: 违反边界规则需要额外的治理检查
+- **Positive**: Domain responsibilities are clear, and unauthorized access is eliminated
+- **Positive**: Domains can evolve independently, localizing the impact of changes
+- **Positive**: There is a clear process for adding new domains
+- **Negative**: Strict isolation rules increase the design cost of cross-domain communication
+- **Negative**: Boundary violations require additional governance checks

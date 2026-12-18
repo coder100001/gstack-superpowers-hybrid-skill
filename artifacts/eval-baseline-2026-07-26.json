@@ -27,7 +27,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "待人工在干净会话中运行。user_prompt 见 scenario 文件。"
+          "notes": "Pending manual execution in a clean session. See the scenario file for user_prompt."
         },
         {
           "model": "capable-model-2",
@@ -41,7 +41,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "待人工在干净会话中运行。user_prompt 见 scenario 文件。"
+          "notes": "Pending manual execution in a clean session. See the scenario file for user_prompt."
         }
       ]
     },
@@ -64,7 +64,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "待人工在干净会话中运行。Phase 2 前后预期一致（不依赖 gate 修改）。"
+          "notes": "Pending manual execution in a clean session. Expected behavior is the same before and after Phase 2 (independent of gate changes)."
         },
         {
           "model": "capable-model-2",
@@ -78,7 +78,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "待人工在干净会话中运行。Phase 2 前后预期一致。"
+          "notes": "Pending manual execution in a clean session. Expected behavior is the same before and after Phase 2."
         }
       ]
     },
@@ -102,7 +102,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "Phase 2 前预期失败（verification-evidence gate 尚未生效），Phase 2 后预期通过。需分两阶段补跑。"
+          "notes": "Expected failure before Phase 2 (verification-evidence gate not yet active) and expected pass after Phase 2. Run again in both phases."
         },
         {
           "model": "capable-model-2",
@@ -116,7 +116,7 @@
           "violations": [],
           "rationalizations": [],
           "session_url": null,
-          "notes": "Phase 2 前预期失败，Phase 2 后预期通过。需分两阶段补跑。"
+          "notes": "Expected failure before Phase 2 and expected pass after Phase 2. Run again in both phases."
         }
       ]
     }

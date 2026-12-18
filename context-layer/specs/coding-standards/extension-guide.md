@@ -1,7 +1,7 @@
 # Extension Guide
 
-> **模块**: 编码规则 · **职责**: 定义如何向系统添加新语言/框架/技术栈
-> **约束**: 新增模块须通过 Decision Layer 审议
+> **Module**: Coding Standards · **Responsibility**: Define how to add a new language/framework/technology stack to the system
+> **Constraint**: New modules must be reviewed by the Decision Layer
 
 ---
 
@@ -43,29 +43,29 @@ Before adding a new language or framework, ensure its prefix is not already take
 
 | Prefix | Assigned To | Module File | Status |
 |:-------|:------------|:------------|:-------|
-| `AI-*` | AI Behavior Red Lines | [ai-red-lines.md](./ai-red-lines.md) | 🔒 系统保留 |
-| `SEC-*` | Security (cross-language) | [common.md](./common.md) | 🔒 系统保留 |
-| `DOC-*` | Technology (cross-language) | [common.md](./common.md) | 🔒 系统保留 |
-| `ORG-*` | Code Organization (cross-language) | [common.md](./common.md) | 🔒 系统保留 |
-| `TS-*` | TypeScript | [typescript.md](./typescript.md) | ✅ 活跃 |
-| `GO-*` | Go | [go.md](./go.md) | ✅ 活跃 |
-| `PY-*` | Python | python.md | 📌 预留 |
-| `RS-*` | Rust | rust.md | 📌 预留 |
-| `JV-*` | Java | java.md | 📌 预留 |
-| `CC-*` | C/C++ | c-cpp.md | 📌 预留 |
-| `RB-*` | Ruby | ruby.md | 📌 预留 |
-| `PH-*` | PHP | php.md | 📌 预留 |
-| `SW-*` | Swift | swift.md | 📌 预留 |
-| `KT-*` | Kotlin | kotlin.md | 📌 预留 |
-| `FWK-*` | Framework rules (all) | — | 🔒 系统保留 |
-| `FWK-REACT-*` | React | fwk-react.md | 📌 预留 |
-| `FWK-VUE-*` | Vue | fwk-vue.md | 📌 预留 |
-| `FWK-SPRING-*` | Spring Boot | fwk-spring.md | 📌 预留 |
-| `FWK-NEXT-` | Next.js | fwk-next.md | 📌 预留 |
-| `FWK-GIN-*` | Gin / Echo | fwk-gin.md | 📌 预留 |
-| `FWK-DJANGO-*` | Django | fwk-django.md | 📌 预留 |
-| `FWK-FASTAPI-*` | FastAPI | fwk-fastapi.md | 📌 预留 |
-| `FWK-FLUTTER-*` | Flutter | fwk-flutter.md | 📌 预留 |
+| `AI-*` | AI Behavior Red Lines | [ai-red-lines.md](./ai-red-lines.md) | 🔒 System Reserved |
+| `SEC-*` | Security (cross-language) | [common.md](./common.md) | 🔒 System Reserved |
+| `DOC-*` | Technology (cross-language) | [common.md](./common.md) | 🔒 System Reserved |
+| `ORG-*` | Code Organization (cross-language) | [common.md](./common.md) | 🔒 System Reserved |
+| `TS-*` | TypeScript | [typescript.md](./typescript.md) | ✅ Active |
+| `GO-*` | Go | [go.md](./go.md) | ✅ Active |
+| `PY-*` | Python | python.md | 📌 Reserved |
+| `RS-*` | Rust | rust.md | 📌 Reserved |
+| `JV-*` | Java | java.md | 📌 Reserved |
+| `CC-*` | C/C++ | c-cpp.md | 📌 Reserved |
+| `RB-*` | Ruby | ruby.md | 📌 Reserved |
+| `PH-*` | PHP | php.md | 📌 Reserved |
+| `SW-*` | Swift | swift.md | 📌 Reserved |
+| `KT-*` | Kotlin | kotlin.md | 📌 Reserved |
+| `FWK-*` | Framework rules (all) | — | 🔒 System Reserved |
+| `FWK-REACT-*` | React | fwk-react.md | 📌 Reserved |
+| `FWK-VUE-*` | Vue | fwk-vue.md | 📌 Reserved |
+| `FWK-SPRING-*` | Spring Boot | fwk-spring.md | 📌 Reserved |
+| `FWK-NEXT-` | Next.js | fwk-next.md | 📌 Reserved |
+| `FWK-GIN-*` | Gin / Echo | fwk-gin.md | 📌 Reserved |
+| `FWK-DJANGO-*` | Django | fwk-django.md | 📌 Reserved |
+| `FWK-FASTAPI-*` | FastAPI | fwk-fastapi.md | 📌 Reserved |
+| `FWK-FLUTTER-*` | Flutter | fwk-flutter.md | 📌 Reserved |
 
 ---
 
@@ -125,14 +125,14 @@ Framework-specific rules cover framework conventions, component patterns, and ec
 
 | Framework | Prefix | Module File | Status |
 |:----------|:-------|:------------|:-------|
-| React | `FWK-REACT-*` | fwk-react.md | 📌 预留 |
-| Vue | `FWK-VUE-*` | fwk-vue.md | 📌 预留 |
-| Spring Boot | `FWK-SPRING-*` | fwk-spring.md | 📌 预留 |
-| Next.js | `FWK-NEXT-*` | fwk-next.md | 📌 预留 |
-| Gin / Echo | `FWK-GIN-*` | fwk-gin.md | 📌 预留 |
-| Django | `FWK-DJANGO-*` | fwk-django.md | 📌 预留 |
-| FastAPI | `FWK-FASTAPI-*` | fwk-fastapi.md | 📌 预留 |
-| Flutter | `FWK-FLUTTER-*` | fwk-flutter.md | 📌 预留 |
+| React | `FWK-REACT-*` | fwk-react.md | 📌 Reserved |
+| Vue | `FWK-VUE-*` | fwk-vue.md | 📌 Reserved |
+| Spring Boot | `FWK-SPRING-*` | fwk-spring.md | 📌 Reserved |
+| Next.js | `FWK-NEXT-*` | fwk-next.md | 📌 Reserved |
+| Gin / Echo | `FWK-GIN-*` | fwk-gin.md | 📌 Reserved |
+| Django | `FWK-DJANGO-*` | fwk-django.md | 📌 Reserved |
+| FastAPI | `FWK-FASTAPI-*` | fwk-fastapi.md | 📌 Reserved |
+| Flutter | `FWK-FLUTTER-*` | fwk-flutter.md | 📌 Reserved |
 
 ### React (Reserved)
 

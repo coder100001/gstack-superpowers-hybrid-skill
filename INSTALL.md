@@ -1,245 +1,169 @@
-# 安装指南
+# Installation Guide
 
-本文档提供详细的安装和配置说明。
+This guide describes how to install and manage the hybrid skill bundle. The installation script copies the selected skill package into the directory used by your coding agent and records a backup before replacing an existing installation.
 
-## 前提条件
+## Prerequisites
 
-- macOS 或 Linux 系统
-- Bash shell (4.0+)
-- Git (可选，用于版本控制)
+- macOS or Linux
+- Bash
+- `cp`, `mkdir`, `stat`, and `readlink`
+- Git, when cloning the repository
 
-## 项目架构
-
-本项目采用**三层架构**（v4.1）：
-
-```
-gstack-superpowers-hybrid-skill/
-├── decision-layer/        # 决策层（多角色审议）
-├── context-layer/         # 上下文层（契约、注水）
-├── execution-layer/       # 执行层（受约束的实现）
-├── bridges/               # 桥接层
-├── governance/            # 治理层（决策冻结）
-├── skills/
-│   ├── superpowers/       # Superpowers 技能（上游同步）
-│   ├── gstack/            # GStack 技能（上游同步）
-│   ├── hybrid/            # 混合流程技能（本地维护）
-│   └── custom/            # 自定义扩展
-└── scripts/               # 维护脚本
-```
-
-## 快速开始
-
-### 方法 1：使用安装脚本（推荐）
+## Quick installation
 
 ```bash
-cd /path/to/gstack-superpowers-hybrid-skill
-
-./scripts/install.sh install
-```
-
-这个脚本会：
-- 检查前置条件
-- 备份现有安装（如果有）
-- 复制所有文件到 `~/.trae-cn/superpowers`
-- 设置正确的权限
-- 验证安装
-
-### 方法 2：手动安装
-
-```bash
-cp -r /path/to/gstack-superpowers-hybrid-skill ~/.trae-cn/superpowers
-```
-
-## 安装脚本详细说明
-
-### 命令
-
-```bash
-./scripts/install.sh <命令> [选项]
-```
-
-| 命令 | 说明 |
-|:-----|:-----|
-| `install` | 安装到目标目录（默认） |
-| `uninstall` | 卸载 |
-| `rollback` | 回滚到上一个版本 |
-| `validate` | 验证安装 |
-| `status` | 显示安装状态 |
-| `backups` | 列出所有备份 |
-
-### 选项
-
-| 选项 | 说明 |
-|:-----|:-----|
-| `--target DIR` | 目标目录（默认: `~/.trae-cn/superpowers`） |
-| `--no-backup` | 安装时不创建备份 |
-| `--dry-run` | 预览模式，不执行实际操作 |
-| `--force` | 强制安装，覆盖现有文件 |
-| `--verbose` | 详细输出 |
-| `-y, --yes` | 跳过确认提示 |
-| `-h, --help` | 显示帮助信息 |
-
-### 示例
-
-```bash
-./scripts/install.sh install
-./scripts/install.sh install --target ~/.claude/skills/gstack-hybrid
-./scripts/install.sh install --dry-run
-./scripts/install.sh uninstall
-./scripts/install.sh rollback
-./scripts/install.sh validate
-./scripts/install.sh status
-./scripts/install.sh backups
-```
-
-## 安装到不同平台
-
-### 安装到 Trae（默认）
-
-```bash
-./scripts/install.sh install
-```
-
-目标目录：`~/.trae-cn/superpowers`
-
-### 安装到 Claude Code
-
-```bash
-./scripts/install.sh install --target ~/.claude/skills/gstack-hybrid
-```
-
-### 安装到自定义位置
-
-```bash
-./scripts/install.sh install --target /path/to/custom/location
-```
-
-## 验证安装
-
-### 使用脚本验证
-
-```bash
-./scripts/install.sh validate
-```
-
-### 手动验证
-
-```bash
-ls ~/.trae-cn/superpowers/skills/
-ls ~/.trae-cn/superpowers/decision-layer/
-ls ~/.trae-cn/superpowers/context-layer/
-ls ~/.trae-cn/superpowers/execution-layer/
-```
-
-### 检查核心文件
-
-```bash
-for skill in brainstorming writing-plans test-driven-development gs-hybrid-v3; do
-    found=false
-    for dir in ~/.trae-cn/superpowers/skills/superpowers/"$skill" ~/.trae-cn/superpowers/skills/hybrid/"$skill"; do
-        if [[ -f "$dir/SKILL.md" ]]; then
-            found=true
-            break
-        fi
-    done
-    if [[ "$found" == "true" ]]; then
-        echo "✅ $skill: 存在"
-    else
-        echo "❌ $skill: 缺失"
-    fi
-done
-```
-
-## 备份和回滚
-
-### 查看备份
-
-```bash
-./scripts/install.sh backups
-```
-
-### 回滚到上一个版本
-
-```bash
-./scripts/install.sh rollback
-```
-
-### 备份位置
-
-所有备份存储在：`~/.trae-cn/superpowers-backups/`
-
-## 开发模式
-
-如果您想在本项目上开发和测试：
-
-```bash
-git clone <repo-url>
+git clone https://github.com/coder100001/gstack-superpowers-hybrid-skill.git
 cd gstack-superpowers-hybrid-skill
-
 chmod +x scripts/*.sh
 
-./scripts/sync-upstream.sh
-
-./scripts/install.sh install
+./scripts/install.sh install --agent codex
 ```
 
-## 同步上游技能
+The default target for `--agent codex` is:
 
-安装后，您可以同步上游技能：
+```text
+~/.codex/skills/gs-hybrid-v3
+```
+
+Backups are stored beside the installation:
+
+```text
+~/.codex/skills/.gs-hybrid-v3-backups
+```
+
+## Supported targets
+
+| Agent | Command | Default target |
+|---|---|---|
+| Codex | `./scripts/install.sh install --agent codex` | `~/.codex/skills/gs-hybrid-v3` |
+| Claude Code | `./scripts/install.sh install --agent claude` | `~/.claude/skills/gs-hybrid-v3` |
+| Trae | `./scripts/install.sh install --agent trae` | `~/.trae-cn/skills/gs-hybrid-v3` |
+| Custom location | `./scripts/install.sh install --target /path/to/target` | Explicit `--target` path |
+
+`--target` takes precedence over the path derived from `--agent`.
+
+## Commands
 
 ```bash
-./scripts/sync-upstream.sh
-./scripts/sync-upstream.sh --superpowers
-./scripts/sync-upstream.sh --gstack
+./scripts/install.sh <command> [options]
 ```
 
-## 常见问题
+| Command | Behavior |
+|---|---|
+| `install` | Copy the bundle to the target directory (default command) |
+| `status` | Show the installation path, detected version, and skill counts |
+| `validate` | Verify that required directories and files exist in the target |
+| `backups` | List available backups and the latest backup link |
+| `rollback` | Restore the latest backup over the target directory |
+| `uninstall` | Back up and remove the target installation |
 
-### Q1: 脚本提示 "Permission denied"
+## Options
+
+| Option | Description |
+|---|---|
+| `--agent codex\|claude\|trae` | Select the default target directory for an agent |
+| `--target DIR` | Use an explicit target directory |
+| `--no-backup` | Skip creating a backup during installation |
+| `--dry-run` | Show planned actions without modifying files |
+| `--force` | Replace an existing target without an extra confirmation prompt |
+| `--verbose` / `-v` | Print additional diagnostic output |
+| `--yes` / `-y` | Skip confirmation prompts |
+| `--help` / `-h` | Show the script usage text |
+
+## Examples
+
+```bash
+# Preview an installation
+./scripts/install.sh install --agent codex --dry-run --verbose
+
+# Install for Claude Code
+./scripts/install.sh install --agent claude
+
+# Install into a custom directory
+./scripts/install.sh install --target ~/.config/my-agent/skills/gs-hybrid-v3
+
+# Inspect, validate, and roll back
+./scripts/install.sh status --agent codex
+./scripts/install.sh validate --agent codex
+./scripts/install.sh backups --agent codex
+./scripts/install.sh rollback --agent codex
+```
+
+## Manual installation
+
+For development or unusual environments, copy the repository to the target directory and make the scripts executable:
+
+```bash
+cp -R /path/to/gstack-superpowers-hybrid-skill /path/to/target
+chmod +x /path/to/target/scripts/*.sh
+```
+
+The install script is preferred because it validates the source tree, creates a backup, copies the expected directories, and verifies the result.
+
+## Verify an installation
+
+```bash
+./scripts/install.sh validate --agent codex
+```
+
+The validation checks that the core directories and entry files exist:
+
+- `skills/`
+- `decision-layer/`
+- `context-layer/`
+- `execution-layer/`
+- `bridges/`
+- `governance/`
+- `skills/hybrid/gs-hybrid-v3/SKILL.md`
+- `CLAUDE.md`
+- `project-config.yml`
+
+## Backup and rollback
+
+Before replacing an existing installation, `install.sh` creates a timestamped backup and updates the `latest` symlink in the backup directory. To restore it:
+
+```bash
+./scripts/install.sh rollback --agent codex
+```
+
+Use `./scripts/install.sh backups --agent codex` to inspect available backups.
+
+## Updating upstream skills
+
+The installation script copies the bundle; it does not pull upstream changes. Use `scripts/sync-upstream.sh` in the repository when you want to refresh the bundled Superpowers and GStack skills. See [MAINTENANCE.md](MAINTENANCE.md) for the synchronization workflow.
+
+## Troubleshooting
+
+### "Permission denied"
+
+Make the scripts executable:
 
 ```bash
 chmod +x scripts/*.sh
 ```
 
-### Q2: 目标目录已存在
+### Target directory already exists
 
-使用 `--force` 选项强制安装：
-
-```bash
-./scripts/install.sh install --force
-```
-
-或先卸载再安装：
+Preview or replace the installation:
 
 ```bash
-./scripts/install.sh uninstall
-./scripts/install.sh install
+./scripts/install.sh install --force --agent codex
 ```
 
-### Q3: 如何查看当前安装状态
+The script still creates a backup unless `--no-backup` is supplied.
+
+### Required directories are missing
+
+Re-run the installation and validation:
 
 ```bash
-./scripts/install.sh status
+./scripts/install.sh install --force --agent codex
+./scripts/install.sh validate --agent codex
 ```
 
-### Q4: 如何预览安装操作
+## Next steps
 
-```bash
-./scripts/install.sh install --dry-run --verbose
-```
-
-### Q5: 三层架构目录缺失
-
-重新安装或手动复制：
-
-```bash
-./scripts/install.sh install --force
-```
-
-## 下一步
-
-- 阅读 [MAINTENANCE.md](MAINTENANCE.md) 了解如何维护和更新
-- 阅读 README.md 了解项目结构和使用方法
-- 查看 `docs/getting-started.md` 了解快速入门
-- 查看 `skills/custom/README.md` 了解如何创建自定义技能
-- 查看 `decision-layer/reviews/README.md` 了解如何使用多角色审议
+- [README](README.md)
+- [Getting Started](docs/getting-started.md)
+- [Architecture](docs/architecture.md)
+- [Maintenance Guide](MAINTENANCE.md)

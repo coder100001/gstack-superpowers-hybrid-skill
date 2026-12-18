@@ -8,183 +8,183 @@ hydration:
 
 # General Constraints
 
-> **层**: Context Layer · **职责**: 通用约束运行时契约
-> **生命周期**: 项目级别，持续生效
-> **更新条件**: 仅通过 Decision Layer 审议后更新
+> **Layer**: Context Layer · **Responsibility**: Runtime contract for general constraints
+> **Lifecycle**: Project-level, continuously active
+> **Update Condition**: Updated only after Decision Layer review
 
 ---
 
-## 1. 已否决方案记录
+## 1. Rejected Options Record
 
-| 方案名称 | 否决原因 | 否决日期 | 提议人 | ADR 引用 |
+| Option Name | Rejection Reason | Rejection Date | Proposed By | ADR Reference |
 |---------|---------|---------|-------|---------|
-| 单体技能架构 | 上下文消耗过大，加载缓慢 | 2025-11-22 | Team | ADR-002 |
-| 纯 Superpowers 路线 | 缺少浏览器自动化和 QA 能力 | 2025-11-22 | Team | ADR-003 |
-| 纯 GStack 路线 | 缺少 AI 工程方法论支持 | 2025-11-22 | Team | ADR-004 |
-| 一次性全量加载 | 上下文 token 消耗过高 | 2026-01-19 | Team | ADR-005 |
-| 固定流程强制执行 | 灵活性不足，简单任务效率低 | 2026-01-19 | Team | ADR-006 |
+| Monolithic Skill Architecture | Excessive context consumption; slow loading | 2025-11-22 | Team | ADR-002 |
+| Pure Superpowers Approach | Lacks browser automation and QA capabilities | 2025-11-22 | Team | ADR-003 |
+| Pure GStack Approach | Lacks AI engineering methodology support | 2025-11-22 | Team | ADR-004 |
+| One-Time Full Loading | Excessive context token consumption | 2026-01-19 | Team | ADR-005 |
+| Fixed-Process Enforcement | Insufficient flexibility; inefficient for simple tasks | 2026-01-19 | Team | ADR-006 |
 
 ---
 
-## 2. 已识别风险约束
+## 2. Identified Risk Constraints
 
-### 技术风险
-- **风险**: 上游技能更新可能破坏兼容性
-  - **约束**: 所有更新必须经过测试验证
-  - **缓解**: 版本锁定，按需同步
-  - **监控**: `.upstream-versions.json` 跟踪版本
+### Technical Risks
+- **Risk**: Upstream skill updates may break compatibility
+  - **Constraint**: All updates must be verified through testing
+  - **Mitigation**: Pin versions and sync on demand
+  - **Monitoring**: `.upstream-versions.json` tracks versions
 
-- **风险**: 上下文 token 超限
-  - **约束**: 模块按需加载，单模块 < 10KB
-  - **缓解**: 模块化设计，按需 hydration
-  - **监控**: 定期检查模块大小
+- **Risk**: Context token limit exceeded
+  - **Constraint**: Load modules on demand; each module must be < 10KB
+  - **Mitigation**: Modular design and on-demand context hydration
+  - **Monitoring**: Periodically check module size
 
-### 流程风险
-- **风险**: 用户确认环节导致流程阻塞
-  - **约束**: 仅关键决策点需要确认
-  - **缓解**: 明确标记 <HARD-GATE>
-  - **监控**: 记录确认耗时
+### Process Risks
+- **Risk**: User confirmation steps block the process
+  - **Constraint**: Confirmation is required only at key decision points
+  - **Mitigation**: Explicitly mark <HARD-GATE>
+  - **Monitoring**: Record confirmation time
 
-### 质量风险
-- **风险**: 技能调用失败导致流程中断
-  - **约束**: 所有技能调用必须有降级方案
-  - **缓解**: 异常处理模块，可回滚
-  - **监控**: 失败率统计
-
----
-
-## 3. 性能约束
-
-### 响应时间
-- **复杂度评估 (Step 0)**: < 2s
-- **需求澄清 (DISCOVERY)**: < 10s
-- **计划编写 (TASK_DECOMPOSITION)**: < 15s
-- **代码实现 (IMPLEMENTATION)**: 无硬性限制，保持流畅
-- **验证交付 (SHIP_REVIEW)**: < 20s
-
-### 资源消耗
-- **初始上下文加载**: < 20KB token
-- **峰值上下文加载**: < 30KB token
-- **单模块大小**: < 10KB
-- **总契约大小**: < 50KB
-
-### 并发能力
-- **支持的并行任务**: 1（单用户场景）
-- **后台任务并行度**: 无（串行执行）
-- **工具调用并发**: 根据具体工具限制
+### Quality Risks
+- **Risk**: Skill invocation failures interrupt the process
+  - **Constraint**: Every skill invocation must have a fallback
+  - **Mitigation**: Exception handling module with rollback support
+  - **Monitoring**: Failure-rate statistics
 
 ---
 
-## 4. 安全约束
+## 3. Performance Constraints
 
-### 代码安全
-- 禁止硬编码密钥、令牌、密码
-- 禁止在日志中输出 PII（个人身份信息）
-- 所有外部输入必须验证
-- 禁止执行未经验证的动态代码
+### Response Time
+- **Complexity Assessment (Step 0)**: < 2s
+- **Requirements Clarification (DISCOVERY)**: < 10s
+- **Plan Authoring (TASK_DECOMPOSITION)**: < 15s
+- **Code Implementation (IMPLEMENTATION)**: No hard limit; keep it responsive
+- **Verification and Delivery (SHIP_REVIEW)**: < 20s
 
-### 数据安全
-- 敏感配置必须通过环境变量传递
-- 本地数据不得上传到第三方服务（除非明确授权）
-- 临时文件必须清理
-- 加密算法必须使用行业标准（AES-256, RSA-2048+）
+### Resource Consumption
+- **Initial Context Load**: < 20KB of tokens
+- **Peak Context Load**: < 30KB of tokens
+- **Single Module Size**: < 10KB
+- **Total Contract Size**: < 50KB
 
-### 访问控制
-- 技能调用必须符合权限范围
-- 文件操作限制在工作目录内
-- 网络访问必须通过代理（如配置）
-- 禁止越权访问系统资源
-
----
-
-## 5. 可维护性约束
-
-### 代码质量
-- 所有代码必须有注释（关键逻辑）
-- 函数/模块职责单一
-- 遵循 SOLID 原则
-- 避免重复代码（DRY 原则）
-
-### 文档要求
-- 新增功能必须更新对应文档
-- 架构变更必须有 ADR
-- 接口变更必须有迁移指南
-- 所有技能必须有 SKILL.md
-
-### 测试要求
-- 核心逻辑必须有单元测试
-- L2+ 变更必须有集成测试
-- L3 变更必须有端到端测试
-- 测试覆盖率目标：核心模块 > 80%
+### Concurrency Capability
+- **Supported Parallel Tasks**: 1 (single-user scenario)
+- **Background Task Parallelism**: None (serial execution)
+- **Tool Call Concurrency**: Limited by each tool's constraints
 
 ---
 
-## 6. 兼容性约束
+## 4. Security Constraints
 
-### 向后兼容
-- 所有公开 API 必须向后兼容
-- 不兼容变更必须版本化
-- 废弃功能必须保留至少 2 个版本周期
-- 废弃 API 必须有明确的迁移路径
+### Code Security
+- Do not hardcode secrets, tokens, or passwords
+- Do not log PII (personally identifiable information)
+- All external input must be validated
+- Do not execute unverified dynamic code
 
-### 平台兼容
-- 支持 macOS（主要开发平台）
-- 支持 Linux（服务器环境）
-- Windows 支持为最佳努力（不保证）
-- Node.js 版本 >= 18, Deno 版本 >= 1.30
+### Data Security
+- Sensitive configuration must be passed through environment variables
+- Local data must not be uploaded to third-party services (unless explicitly authorized)
+- Temporary files must be cleaned up
+- Encryption algorithms must be industry-standard (AES-256, RSA-2048+)
 
-### 工具兼容
-- Shell 脚本兼容 Bash/Zsh
-- Python 脚本兼容 3.8+
-- 所有依赖必须在 package.json 锁定
-
----
-
-## 7. 协作约束
-
-> **复杂度分级**: L1/L2/L3 的判定标准以 [01-define.md](../../skills/hybrid/gs-hybrid-v3/modules/01-define.md) 为唯一真相源。本节仅描述协作流程要求。
-
-### 版本控制
-- 所有变更必须有清晰的 commit message
-- L2+ 变更必须通过 PR
-- L3 变更必须多人评审
-- 主分支必须保持可发布状态
-
-### 变更流程
-- L1: 直接提交 → 记录
-- L2: 设计 → 确认 → 实现 → 测试 → 提交
-- L3: 完整流程 → 多轮评审 → 确认 → 实现 → 测试 → 提交
-
-### 沟通规范
-- 架构决策必须记录在 ADR
-- 风险必须提前识别并沟通
-- 问题必须及时上报
-- 知识必须共享到文档
+### Access Control
+- Skill invocations must stay within the authorized permission scope
+- File operations are restricted to the working directory
+- Network access must go through a proxy (if configured)
+- Do not access system resources beyond your authorization
 
 ---
 
-## 8. 禁止模式
+## 5. Maintainability Constraints
 
-> 通用禁止模式见 [shared-prohibitions.md](./shared-prohibitions.md)。
-> 本文件仅列出约束特有的禁止项：
+### Code Quality
+- All code must be commented (key logic)
+- Functions/modules must have a single responsibility
+- Follow SOLID principles
+- Avoid duplicate code (DRY principle)
 
-- PP-001: 禁止绕过 Decision Layer 直接执行 L2+ 变更
-- PP-002: 禁止跳过用户确认环节（<HARD-GATE>）
-- PP-003: 禁止未测试就合并到主分支
-- PP-004: 禁止破坏已有契约
-- CL-001: 禁止未沟通就进行架构变更
-- CL-002: 禁止忽略代码审查意见
-- CL-003: 禁止提交不完整的功能
-- CL-004: 禁止删除他人代码未沟通
+### Documentation Requirements
+- New features must update the corresponding documentation
+- Architecture changes must have an ADR
+- Interface changes must have a migration guide
+- Every skill must have a SKILL.md
+
+### Testing Requirements
+- Core logic must have unit tests
+- L2+ changes must have integration tests
+- L3 changes must have end-to-end tests
+- Test coverage target: core modules > 80%
 
 ---
 
-## 9. 契约更新历史
+## 6. Compatibility Constraints
 
-| 日期 | 变更内容 | 变更人 | ADR 引用 |
+### Backward Compatibility
+- All public APIs must be backward compatible
+- Incompatible changes must be versioned
+- Deprecated features must be retained for at least 2 version cycles
+- Deprecated APIs must have a clear migration path
+
+### Platform Compatibility
+- Support macOS (primary development platform)
+- Support Linux (server environment)
+- Windows support is best-effort (not guaranteed)
+- Node.js version >= 18, Deno version >= 1.30
+
+### Tool Compatibility
+- Shell scripts compatible with Bash/Zsh
+- Python scripts compatible with 3.8+
+- All dependencies must be pinned in package.json
+
+---
+
+## 7. Collaboration Constraints
+
+> **Complexity Classification**: The criteria for L1/L2/L3 are defined by [01-define.md](../../skills/hybrid/gs-hybrid-v3/modules/01-define.md) as the single source of truth. This section describes collaboration process requirements only.
+
+### Version Control
+- All changes must have a clear commit message
+- L2+ changes must go through a PR
+- L3 changes must be reviewed by multiple people
+- The main branch must remain releasable
+
+### Change Process
+- L1: Direct commit → record
+- L2: Design → confirm → implement → test → commit
+- L3: Full process → multiple review rounds → confirm → implement → test → commit
+
+### Communication
+- Architecture decisions must be recorded in an ADR
+- Risks must be identified and communicated in advance
+- Issues must be reported promptly
+- Knowledge must be shared in documentation
+
+---
+
+## 8. Prohibited Patterns
+
+> See [shared-prohibitions.md](./shared-prohibitions.md) for shared prohibitions.
+> This file lists only constraint-specific prohibitions:
+
+- PP-001: Do not bypass the Decision Layer to execute L2+ changes directly
+- PP-002: Do not skip user confirmation steps (<HARD-GATE>)
+- PP-003: Do not merge to the main branch without testing
+- PP-004: Do not break existing contracts
+- CL-001: Do not make architecture changes without communication
+- CL-002: Do not ignore code review feedback
+- CL-003: Do not submit incomplete features
+- CL-004: Do not delete others' code without communication
+
+---
+
+## 9. Contract Change History
+
+| Date | Change | Author | ADR Reference |
 |:----|:---------|:-------|:---------|
-| 2026-05-16 | 初始创建 | AI | ADR-007 |
+| 2026-05-16 | Initial creation | AI | ADR-007 |
 
 ---
 
-**关联文件**: [project-spec](./project-spec.md) · [architecture-spec](./architecture-spec.md) · [domain-boundaries](./domain-boundaries.md)
+**Related Files**: [project-spec](./project-spec.md) · [architecture-spec](./architecture-spec.md) · [domain-boundaries](./domain-boundaries.md)

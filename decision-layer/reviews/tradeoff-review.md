@@ -1,181 +1,181 @@
 # Tradeoff Deliberation Protocol
 
-> **层**: Decision Layer · **职责**: 多方案权衡与技术选型多维度审议
-> **触发条件**: L2+ 任务、存在多个可选方案、用户要求选型评审
-> **前置状态**: REQUIREMENT_LOCK · **后置状态**: TASK_DECOMPOSITION
+> **Layer**: Decision Layer · **Responsibility**: Multi-dimensional review of alternatives and technology selection
+> **Triggers**: L2+ tasks, multiple candidate options, or user-requested selection review
+> **Entry State**: REQUIREMENT_LOCK · **Exit State**: TASK_DECOMPOSITION
 
 ---
 
-## 1. 审议维度
+## 1. Review Dimensions
 
-> **AI 是分析引擎，不是角色扮演者。**
+> **AI is an analysis engine, not a role-player.**
 >
-> 本协议定义的是**审议维度**（Review Dimensions），而非角色。AI 应按维度输出事实和风险评估，禁止生成任何模拟角色对话的内容。
+> This protocol defines **review dimensions**, not roles. The AI must output facts and risk assessments dimension by dimension and must not generate any simulated role dialogue.
 
-每次权衡审议必须包含以下五个决策维度。每个维度代表一个独立的关注点。
+Each tradeoff review must cover the following five decision dimensions. Each dimension represents an independent area of concern.
 
-| 维度 | 审议重点 | 否决条件 |
+| Dimension | Review Focus | Rejection Criteria |
 |:-----|:---------|:---------|
-| **Technical Evaluation 维度** | 技术成熟度、技术栈匹配、学习曲线、社区支持 | 技术风险过高的方案 |
-| **Cost Analysis 维度** | 开发成本、运维成本、许可费用、长期成本 | 成本过高的方案 |
-| **Time Assessment 维度** | 开发时间、学习时间、迁移时间、交付周期 | 时间不允许的方案 |
-| **Risk Assessment 维度** | 风险对比、不确定性、可维护性、可扩展性 | 风险过大的方案 |
-| **Future Viability 维度** | 演进能力、技术债务、vendor lock-in、生态系统 | 缺乏未来性的方案 |
+| **Technical Evaluation Dimension** | Technology maturity, technology stack fit, learning curve, community support | Proposals with excessive technical risk |
+| **Cost Analysis Dimension** | Development cost, operational cost, licensing fees, long-term cost | Proposals with excessive cost |
+| **Time Assessment Dimension** | Development time, learning time, migration time, delivery cycle | Proposals that cannot meet the time constraints |
+| **Risk Assessment Dimension** | Risk comparison, uncertainty, maintainability, scalability | Proposals with excessive risk |
+| **Future Viability Dimension** | Evolution capability, technical debt, vendor lock-in, ecosystem | Proposals lacking future viability |
 
 ---
 
-## 2. 审议流程
+## 2. Review Process
 
-### 2.1 前置输入
+### 2.1 Upfront Inputs
 
-在开始审议前，必须加载以下上下文：
-- 已确认的需求文档（来自 DISCOVERY 阶段）
-- 所有可选方案的详细描述
-- 架构约束条件
-- 项目约束契约（project-spec）
-- 技术选型历史
+Before starting the review, the following context must be loaded:
+- Confirmed requirements document (from the DISCOVERY stage)
+- Detailed descriptions of all candidate options
+- Architectural constraints
+- Project constraint contract (project-spec)
+- Technology selection history
 
-### 2.2 审议步骤
+### 2.2 Review Steps
 
 ```
-Step 1: 方案展示（每个方案 3 分钟）
-  └─ 依次展示所有可选方案，包括核心思路、优缺点
+Step 1: Option Presentation (3 minutes per option)
+  └─ Present each candidate option in turn, including its core idea, pros, and cons
 
-Step 2: 多维度对比（15-20 分钟）
-  ├─ 建立对比矩阵
-  ├─ 每个维度独立评分
-  └─ 识别关键权衡点
+Step 2: Multi-Dimensional Comparison (15-20 minutes)
+  ├─ Build a comparison matrix
+  ├─ Score each dimension independently
+  └─ Identify key trade-offs
 
-Step 3: 敏感性分析（10分钟）
-  ├─ 哪些假设最重要？
-  ├─ 假设变化时结论如何变化？
-  └─ 最坏情况下的表现
+Step 3: Sensitivity Analysis (10 minutes)
+  ├─ Which assumptions matter most?
+  ├─ How do conclusions change if assumptions change?
+  └─ Performance under worst-case conditions
 
-Step 4: 偏好澄清（5分钟）
-  ├─ 哪些约束是硬约束？
-  ├─ 哪些是软约束？
-  └─ 优先级排序
+Step 4: Preference Clarification (5 minutes)
+  ├─ Which constraints are hard constraints?
+  ├─ Which are soft constraints?
+  └─ Prioritize them
 
-Step 5: 决策表决
-  ├─ Selected: 选中某个方案，进入 TASK_DECOMPOSITION
-  ├─ Hybrid: 组合多个方案的优点
-  └─ Defer: 需要更多信息或原型验证
+Step 5: Decision Vote
+  ├─ Selected: Select an option and move to TASK_DECOMPOSITION
+  ├─ Hybrid: Combine the strengths of multiple options
+  └─ Defer: More information or prototype validation is needed
 ```
 
-### 2.3 审议规则
+### 2.3 Review Rules
 
-- 必须至少有 2 个可选方案才能进行权衡审议
-- 每个方案必须明确列出优缺点
-- 必须使用统一的评分标准
-- 硬约束必须满足，软约束可权衡
-- "Selected" 要求有明确的胜出方案
-- "Hybrid" 要求组合方案的可行性经过验证
-- "Defer" 要求明确需要补充的信息或验证方法
-- 审议期间禁止预先设定结论
-
----
-
-## 3. 必讨论项
-
-### 3.1 技术对比 (Technical Comparison)
-- 技术成熟度对比？
-- 性能对比（吞吐量/延迟/资源消耗）？
-- 可扩展性对比？
-- 可维护性对比？
-- 与现有技术栈的匹配度？
-- 学习曲线对比？
-- 社区活跃度与生态系统？
-
-### 3.2 成本对比 (Cost Comparison)
-- 开发成本对比（人天/人月）？
-- 运维成本对比？
-- 许可费用对比？
-- 长期总成本对比？
-- 成本增长曲线对比？
-- 机会成本对比？
-
-### 3.3 时间对比 (Time Comparison)
-- 开发时间对比？
-- 学习时间对比？
-- 迁移时间对比？
-- 交付周期对比？
-- 时间风险对比？
-
-### 3.4 风险对比 (Risk Comparison)
-- 技术风险对比？
-- 供应商锁定风险对比？
-- 项目风险对比？
-- 安全风险对比？
-- 风险缓解难度对比？
-
-### 3.5 未来性对比 (Future-proofing)
-- 技术演进能力对比？
-- 技术债务对比？
-- 生态系统发展趋势？
-- 退出成本对比？
-- 标准化程度对比？
-
-### 3.6 折中分析 (Tradeoff Analysis)
-- 哪些是必须放弃的？
-- 哪些是必须坚持的？
-- 有没有第三条路？
-- 各方案的核心优势是什么？
-- 各方案的致命缺陷是什么？
-
-### 3.7 验证策略 (Validation Strategy)
-- 是否需要做 POC？
-- 是否需要做性能测试？
-- 是否需要做安全审计？
-- 验证的时间和成本？
-- 验证的成功标准？
+- At least 2 candidate options are required to conduct a tradeoff review
+- Each option must clearly list its pros and cons
+- A consistent scoring standard must be used
+- Hard constraints must be satisfied; soft constraints may be traded off
+- "Selected" requires a clear winning option
+- "Hybrid" requires the feasibility of the combined option to be validated
+- "Defer" requires specifying what additional information or validation method is needed
+- Pre-determining the conclusion is prohibited during the review
 
 ---
 
-## 4. 输出工件
+## 3. Required Discussion Topics
 
-审议完成后必须产出的工件：
+### 3.1 Technical Comparison
+- Technology maturity comparison?
+- Performance comparison (throughput/latency/resource consumption)?
+- Scalability comparison?
+- Maintainability comparison?
+- Fit with the existing technology stack?
+- Learning curve comparison?
+- Community activity and ecosystem?
+
+### 3.2 Cost Comparison
+- Development cost comparison (person-days/person-months)?
+- Operational cost comparison?
+- Licensing fee comparison?
+- Total long-term cost comparison?
+- Cost growth curve comparison?
+- Opportunity cost comparison?
+
+### 3.3 Time Comparison
+- Development time comparison?
+- Learning time comparison?
+- Migration time comparison?
+- Delivery cycle comparison?
+- Time risk comparison?
+
+### 3.4 Risk Comparison
+- Technical risk comparison?
+- Vendor lock-in risk comparison?
+- Project risk comparison?
+- Security risk comparison?
+- Risk mitigation difficulty comparison?
+
+### 3.5 Future-proofing
+- Technology evolution capability comparison?
+- Technical debt comparison?
+- Ecosystem development trends?
+- Exit cost comparison?
+- Degree of standardization comparison?
+
+### 3.6 Tradeoff Analysis
+- What must be given up?
+- What must be upheld?
+- Is there a third way?
+- What is the core strength of each option?
+- What is the fatal flaw of each option?
+
+### 3.7 Validation Strategy
+- Is a POC needed?
+- Is performance testing needed?
+- Is a security audit needed?
+- What are the time and cost of validation?
+- What are the validation success criteria?
+
+---
+
+## 4. Output Artifacts
+
+Artifacts that must be produced after the review is complete:
 
 ```
 1. Tradeoff Decision Record (TDR)
-   ├─ 标题: [日期] <选型决策名称>
-   ├─ 状态: Approved | Deprecated | Superseded
-   ├─ 背景: 需要选型的问题
-   ├─ 可选方案: 所有考虑过的方案列表
-   ├─ 对比矩阵: 多维度对比表格
-   ├─ 决策依据: 为什么选择这个方案
-   ├─ 关键权衡: 做出了哪些妥协
-   ├─ 被否决方案: 为什么否决其他方案
-   └─ 未来演进: 未来可能的调整方向
+   ├─ Title: [Date] <Selection Decision Name>
+   ├─ Status: Approved | Deprecated | Superseded
+   ├─ Context: The selection problem requiring a decision
+   ├─ Candidate Options: List of all options considered
+   ├─ Comparison Matrix: Multi-dimensional comparison table
+   ├─ Decision Rationale: Why this option was chosen
+   ├─ Key Trade-offs: What compromises were made
+   ├─ Rejected Options: Why the other options were rejected
+   └─ Future Evolution: Possible future adjustment directions
 
-2. 对比矩阵 (Comparison Matrix)
-   ├─ 评估维度: 技术/成本/时间/风险/未来性
-   ├─ 权重: 各维度的重要性权重
-   ├─ 方案A评分: 每个维度的评分
-   ├─ 方案B评分: 每个维度的评分
-   ├─ ...: 其他方案的评分
-   └─ 加权总分: 各方案的加权总分
+2. Comparison Matrix
+   ├─ Evaluation Dimensions: Technology/Cost/Time/Risk/Future Viability
+   ├─ Weights: Importance weight of each dimension
+   ├─ Option A Score: Score for each dimension
+   ├─ Option B Score: Score for each dimension
+   ├─ ...: Scores for other options
+   └─ Weighted Total: Weighted total score for each option
 
-3. 审议结论摘要
-   ├─ 决策: Selected / Hybrid / Defer
-   ├─ 选中方案: 最终选择的方案
-   ├─ 决策理由: 核心决策依据
-   ├─ 关键权衡: 主要的妥协点
-   ├─ 验证计划: (Defer 时) 验证方案
-   └─ 未解决争议: 需要进一步讨论的事项
+3. Review Conclusion Summary
+   ├─ Decision: Selected / Hybrid / Defer
+   ├─ Selected Option: The final option chosen
+   ├─ Decision Rationale: Core basis for the decision
+   ├─ Key Trade-offs: Main compromises
+   ├─ Validation Plan: (when Defer) Validation approach
+   └─ Open Issues: Matters requiring further discussion
 ```
 
 ---
 
-## 5. 红线规则
+## 5. Red-Line Rules
 
-审议过程中的禁止行为：
-- 只有一个方案就进行审议 —— 必须有至少两个可选方案
-- 预先设定结论 —— 必须保持客观
-- 忽略某个评估维度 —— 五个维度缺一不可
-- 用"个人偏好"替代数据 —— 决策必须有依据
-- 审议未完成即开始实施 —— 这是状态机违规
-- 口头共识替代书面 TDR —— 所有选型决策必须有记录
+Prohibited actions during the review:
+- Conducting a review with only one option — at least two candidate options are required
+- Pre-determining the conclusion — objectivity must be maintained
+- Ignoring an evaluation dimension — all five dimensions are required
+- Substituting "personal preference" for data — decisions must be evidence-based
+- Starting implementation before the review is complete — this is a state machine violation
+- Substituting verbal consensus for a written TDR — all technology selection decisions must be recorded
 
 ---
 
-**关联文件**: [architecture-review](./architecture-review.md) · [risk-review](./risk-review.md) · [project-spec](../../context-layer/specs/project-spec.md)
+**Related Files**: [architecture-review](./architecture-review.md) · [risk-review](./risk-review.md) · [project-spec](../../context-layer/specs/project-spec.md)

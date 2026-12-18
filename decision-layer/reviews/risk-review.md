@@ -1,176 +1,176 @@
 # Risk Deliberation Protocol
 
-> **层**: Decision Layer · **职责**: 风险识别与缓解多维度审议
-> **触发条件**: L2+ 任务、涉及高风险变更、用户要求风险评审
-> **前置状态**: REQUIREMENT_LOCK · **后置状态**: TASK_DECOMPOSITION
+> **Layer**: Decision Layer · **Responsibility**: Multi-dimensional risk identification and mitigation review
+> **Triggers**: L2+ tasks, high-risk changes, or user-requested risk review
+> **Entry State**: REQUIREMENT_LOCK · **Exit State**: TASK_DECOMPOSITION
 
 ---
 
-## 1. 审议维度
+## 1. Review Dimensions
 
-> **AI 是分析引擎，不是角色扮演者。**
+> **AI is an analysis engine, not a role-player.**
 >
-> 本协议定义的是**审议维度**（Review Dimensions），而非角色。AI 应按维度输出事实和风险评估，禁止生成任何模拟角色对话的内容。
+> This protocol defines **review dimensions**, not roles. The AI must output facts and risk assessments dimension by dimension and must not generate any simulated role dialogue.
 
-每次风险审议必须包含以下五个决策维度。每个维度代表一个独立的关注点。
+Each risk review must cover the following five decision dimensions. Each dimension represents an independent area of concern.
 
-| 维度 | 审议重点 | 否决条件 |
+| Dimension | Review Focus | Rejection Criteria |
 |:-----|:---------|:---------|
-| **Risk Identification 维度** | 系统性风险识别、风险清单完整性、风险关联性分析 | 风险识别不充分的方案 |
-| **Impact Assessment 维度** | 影响范围评估、业务影响、用户影响、财务影响 | 影响评估不足的方案 |
-| **Mitigation Design 维度** | 缓解措施有效性、可行性、成本效益、责任人 | 无有效缓解措施的方案 |
-| **Rollback Strategy 维度** | 回滚策略完整性、回滚成本、回滚时间、数据恢复 | 无回滚策略的方案 |
-| **Monitoring Plan 维度** | 监控方案、告警阈值、预警机制、应急响应 | 监控缺失的方案 |
+| **Risk Identification Dimension** | Systematic risk identification, completeness of the risk register, analysis of relationships between risks | Proposals with insufficient risk identification |
+| **Impact Assessment Dimension** | Impact scope assessment, business impact, user impact, financial impact | Proposals with inadequate impact assessment |
+| **Mitigation Design Dimension** | Effectiveness, feasibility, and cost-effectiveness of mitigation measures; responsible owner | Proposals without effective mitigation measures |
+| **Rollback Strategy Dimension** | Completeness of the rollback strategy, rollback cost, rollback time, data recovery | Proposals without a rollback strategy |
+| **Monitoring Plan Dimension** | Monitoring plan, alert thresholds, early-warning mechanisms, emergency response | Proposals without monitoring |
 
 ---
 
-## 2. 审议流程
+## 2. Review Process
 
-### 2.1 前置输入
+### 2.1 Upfront Inputs
 
-在开始审议前，必须加载以下上下文：
-- 已确认的需求文档（来自 DISCOVERY 阶段）
-- 架构设计方案
-- 历史风险记录
-- 项目约束契约（project-spec）
-- 依赖项清单
+Before starting the review, the following context must be loaded:
+- Confirmed requirements document (from the DISCOVERY stage)
+- Architecture design proposal
+- Historical risk records
+- Project constraint contract (project-spec)
+- Dependency list
 
-### 2.2 审议步骤
+### 2.2 Review Steps
 
 ```
-Step 1: 方案陈述（5分钟）
-  └─ 提案方陈述方案，重点说明可能的风险点
+Step 1: Proposal Presentation (5 minutes)
+  └─ The proposer presents the proposal, focusing on potential risk points
 
-Step 2: 风险识别（10分钟）
-  ├─ 头脑风暴所有可能的风险
-  ├─ 分析风险之间的关联性
-  └─ 构建风险依赖图
+Step 2: Risk Identification (10 minutes)
+  ├─ Brainstorm all possible risks
+  ├─ Analyze relationships between risks
+  └─ Build a risk dependency graph
 
-Step 3: 风险分级（每风险 1-2 分钟）
-  ├─ 评估发生概率 (High/Medium/Low)
-  ├─ 评估影响程度 (Critical/Major/Minor)
-  └─ 确定风险等级 (Critical/Major/Minor)
+Step 3: Risk Classification (1-2 minutes per risk)
+  ├─ Assess probability of occurrence (High/Medium/Low)
+  ├─ Assess impact severity (Critical/Major/Minor)
+  └─ Determine risk level (Critical/Major/Minor)
 
-Step 4: 缓解与回滚设计（每风险 3-5 分钟）
-  ├─ 设计缓解措施
-  ├─ 设计回滚策略
-  └─ 设计监控方案
+Step 4: Mitigation and Rollback Design (3-5 minutes per risk)
+  ├─ Design mitigation measures
+  ├─ Design rollback strategies
+  └─ Design monitoring plans
 
-Step 5: 决策表决
-  ├─ Approved: 风险可控，进入 TASK_DECOMPOSITION
-  ├─ Conditional: 需补充缓解措施或回滚策略
-  └─ Rejected: 风险不可控，需重新设计方案
+Step 5: Decision Vote
+  ├─ Approved: Risks are manageable; move to TASK_DECOMPOSITION
+  ├─ Conditional: Additional mitigation measures or a rollback strategy are required
+  └─ Rejected: Risks are unmanageable; redesign the proposal
 ```
 
-### 2.3 审议规则
+### 2.3 Review Rules
 
-- 每个风险必须明确分级，不可模糊处理
-- Critical 风险必须有缓解措施和回滚策略
-- Major 风险必须有缓解措施
-- "Approved" 要求所有 Critical 风险有完整的缓解和回滚方案
-- "Conditional" 要求 Critical 风险有缓解措施，回滚策略可补充
-- "Rejected" 存在不可控的 Critical 风险即触发
-- 审议期间必须记录所有识别的风险
-
----
-
-## 3. 必讨论项
-
-### 3.1 技术风险 (Technical Risk)
-- 技术选型是否成熟？社区活跃度如何？
-- 是否存在未知技术难题？
-- 性能风险？扩展性风险？
-- 依赖风险？第三方服务稳定性？
-- 兼容性风险？向后/向前兼容？
-
-### 3.2 业务风险 (Business Risk)
-- 对现有业务流程的影响？
-- 合规风险？法律法规要求？
-- 数据隐私风险？敏感数据处理？
-- 品牌声誉风险？
-- 合作方风险？
-
-### 3.3 进度风险 (Schedule Risk)
-- 是否存在关键路径风险？
-- 资源风险？人员可用性？
-- 依赖项交付风险？
-- 范围蔓延风险？
-- 测试时间不足风险？
-
-### 3.4 质量风险 (Quality Risk)
-- 测试覆盖是否充分？
-- 代码质量风险？
-- 运维风险？部署复杂度？
-- 可观测性风险？排障难度？
-- 数据一致性风险？
-
-### 3.5 人员风险 (People Risk)
-- 知识集中度风险？单点依赖？
-- 培训风险？学习曲线？
-- 团队能力风险？技能匹配？
-- 人员流动风险？
-
-### 3.6 安全风险 (Security Risk)
-- 信任边界在哪里？
-- 数据暴露面有多大？
-- 认证授权是否完善？
-- 是否存在常见漏洞？
-- 安全审计是否到位？
-
-### 3.7 成本风险 (Cost Risk)
-- 资源超支风险？
-- 运维成本增长风险？
-- 机会成本风险？
-- 预算调整风险？
+- Every risk must be clearly classified; ambiguous treatment is not allowed
+- Critical risks must have both mitigation measures and a rollback strategy
+- Major risks must have mitigation measures
+- "Approved" requires complete mitigation and rollback plans for all Critical risks
+- "Conditional" requires mitigation measures for Critical risks; the rollback strategy may be completed later
+- "Rejected" is triggered whenever an unmanageable Critical risk exists
+- All identified risks must be recorded during the review
 
 ---
 
-## 4. 输出工件
+## 3. Required Discussion Topics
 
-审议完成后必须产出的工件：
+### 3.1 Technical Risk
+- Is the chosen technology mature? How active is the community?
+- Are there unknown technical challenges?
+- Performance risks? Scalability risks?
+- Dependency risks? Stability of third-party services?
+- Compatibility risks? Backward/forward compatibility?
+
+### 3.2 Business Risk
+- Impact on existing business processes?
+- Compliance risks? Legal and regulatory requirements?
+- Data privacy risks? Handling of sensitive data?
+- Brand reputation risks?
+- Partner risks?
+
+### 3.3 Schedule Risk
+- Are there critical-path risks?
+- Resource risks? Personnel availability?
+- Dependency delivery risks?
+- Scope creep risks?
+- Insufficient testing time risks?
+
+### 3.4 Quality Risk
+- Is test coverage sufficient?
+- Code quality risks?
+- Operational risks? Deployment complexity?
+- Observability risks? Troubleshooting difficulty?
+- Data consistency risks?
+
+### 3.5 People Risk
+- Knowledge concentration risks? Single points of dependency?
+- Training risks? Learning curve?
+- Team capability risks? Skill match?
+- Staff turnover risks?
+
+### 3.6 Security Risk
+- Where are the trust boundaries?
+- How large is the data exposure surface?
+- Are authentication and authorization adequate?
+- Are there common vulnerabilities?
+- Is security auditing adequate?
+
+### 3.7 Cost Risk
+- Resource overspend risks?
+- Operational cost growth risks?
+- Opportunity cost risks?
+- Budget adjustment risks?
+
+---
+
+## 4. Output Artifacts
+
+Artifacts that must be produced after the review is complete:
 
 ```
 1. Risk Decision Record (RDR)
-   ├─ 标题: [日期] <风险决策名称>
-   ├─ 状态: Approved | Deprecated | Superseded
-   ├─ 背景: 风险审议的背景
-   ├─ 风险清单: 所有识别的风险及分级
-   ├─ 缓解措施: 每个风险的缓解方案
-   ├─ 回滚策略: 每个风险的回滚方案
-   └─ 监控方案: 每个风险的监控计划
+   ├─ Title: [Date] <Risk Decision Name>
+   ├─ Status: Approved | Deprecated | Superseded
+   ├─ Context: Background of the risk review
+   ├─ Risk Register: All identified risks and their classifications
+   ├─ Mitigation Measures: Mitigation plan for each risk
+   ├─ Rollback Strategy: Rollback plan for each risk
+   └─ Monitoring Plan: Monitoring plan for each risk
 
-2. 风险登记册 (Risk Register)
-   ├─ 风险ID: 唯一标识
-   ├─ 风险描述: 清晰的风险说明
-   ├─ 风险等级: Critical/Major/Minor
-   ├─ 概率: High/Medium/Low
-   ├─ 影响: Critical/Major/Minor
-   ├─ 缓解措施: 具体的缓解步骤
-   ├─ 责任人: 谁负责缓解
-   ├─ 截止日期: 何时完成缓解
-   ├─ 回滚策略: 如何回滚
-   ├─ 监控指标: 监控什么
-   └─ 告警阈值: 何时告警
+2. Risk Register
+   ├─ Risk ID: Unique identifier
+   ├─ Risk Description: Clear description of the risk
+   ├─ Risk Level: Critical/Major/Minor
+   ├─ Probability: High/Medium/Low
+   ├─ Impact: Critical/Major/Minor
+   ├─ Mitigation Measures: Specific mitigation steps
+   ├─ Owner: Who is responsible for mitigation
+   ├─ Due Date: When mitigation must be completed
+   ├─ Rollback Strategy: How to roll back
+   ├─ Monitoring Metrics: What to monitor
+   └─ Alert Threshold: When to alert
 
-3. 审议结论摘要
-   ├─ 决策: Approved / Conditional / Rejected
-   ├─ 批准条件: (Conditional 时) 需满足的具体条件
-   ├─ 关键风险: Top 5 风险列表
-   ├─ 应急计划: 应急响应流程
-   └─ 未解决争议: 需要进一步讨论的事项
+3. Review Conclusion Summary
+   ├─ Decision: Approved / Conditional / Rejected
+   ├─ Approval Conditions: (when Conditional) Specific conditions that must be met
+   ├─ Key Risks: Top 5 risk list
+   ├─ Contingency Plan: Emergency response process
+   └─ Open Issues: Matters requiring further discussion
 ```
 
 ---
 
-## 5. 红线规则
+## 5. Red-Line Rules
 
-审议过程中的禁止行为：
-- 忽视或低估风险 —— 所有风险必须记录
-- 跳过回滚策略设计 —— Critical 风险必须有回滚方案
-- 用"不会发生"绕过风险分析 —— 必须假设最坏情况
-- 审议未完成即开始实施 —— 这是状态机违规
-- 口头共识替代书面 RDR —— 所有风险决策必须有记录
+Prohibited actions during the review:
+- Ignoring or underestimating risks — all risks must be recorded
+- Skipping rollback strategy design — Critical risks must have a rollback plan
+- Using "it won't happen" to bypass risk analysis — assume the worst case
+- Starting implementation before the review is complete — this is a state machine violation
+- Substituting verbal consensus for a written RDR — all risk decisions must be recorded
 
 ---
 
-**关联文件**: [architecture-review](./architecture-review.md) · [product-review](./product-review.md) · [decision-freeze](../../governance/decision-freeze.md)
+**Related Files**: [architecture-review](./architecture-review.md) · [product-review](./product-review.md) · [decision-freeze](../../governance/decision-freeze.md)

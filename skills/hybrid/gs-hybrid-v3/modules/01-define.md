@@ -1,54 +1,54 @@
-# 01 — DEFINE: 复杂度评估 + 需求澄清 + 确认
+# 01 — DEFINE: Complexity Assessment + Requirement Clarification + Confirmation
 
-> 加载时机: DEFINE 态入口。结束后 user 确认需求方能进 PLAN。
+> Load timing: At the DEFINE state entry. PLAN can begin only after this state ends and the user confirms the requirements.
 
-## 复杂度分级判定
+## Complexity Classification
 
-| 维度 | L1 简单 | L2 中等 | L3 复杂 |
+| Dimension | L1 Simple | L2 Medium | L3 Complex |
 |------|---------|---------|---------|
-| 变更文件数 | < 3 | 3-8 | > 8 |
-| 新增代码行 | < 100 | 100-500 | > 500 |
-| 接口变更 | 无 | 新增 | 修改/删除 |
-| 架构影响 | 无 | 局部 | 全局 |
-| 风险等级 | 低 | 中 | 高 |
+| Changed files | < 3 | 3-8 | > 8 |
+| Lines of new code | < 100 | 100-500 | > 500 |
+| Interface changes | None | Added | Modified/deleted |
+| Architectural impact | None | Local | Global |
+| Risk level | Low | Medium | High |
 
-**L0 判定**（额外）: 1 文件、< 10 行、纯文本/配置修改。
+**L0 criteria** (additional): 1 file, < 10 lines, plain-text/configuration changes only.
 
-### 决策树
+### Decision Tree
 
 ```
-架构重构? → 是 → L3
-安全/性能关键路径? → 是 → L3
-文件 > 8? → 是 → L3
-代码 > 500? → 是 → L3
-文件 ≥ 3? → 是 → 新增接口/模块? → L2
-否则 → L1 (L0 检查 1 文件 < 10 行)
+Architecture refactoring? → Yes → L3
+Security/performance critical path? → Yes → L3
+Files > 8? → Yes → L3
+Lines of code > 500? → Yes → L3
+Files ≥ 3? → Yes → New interface/module? → L2
+Otherwise → L1 (L0 check: 1 file, < 10 lines)
 ```
 
-## 各级流程路径
+## Workflow Paths by Level
 
-| 级别 | 路径 |
+| Level | Path |
 |------|------|
-| L0 | DEFINE(仅评估) → IMPLEMENT → SHIP |
-| L1 | DEFINE → PLAN(轻量) → IMPLEMENT → SHIP |
+| L0 | DEFINE (assessment only) → IMPLEMENT → SHIP |
+| L1 | DEFINE → PLAN (lightweight) → IMPLEMENT → SHIP |
 | L2 | DEFINE → PLAN → IMPLEMENT → VALIDATE → SHIP |
-| L3 | DEFINE → PLAN → IMPLEMENT → VALIDATE(多轮) → SHIP |
+| L3 | DEFINE → PLAN → IMPLEMENT → VALIDATE (multiple rounds) → SHIP |
 
-## 需求确认
+## Requirement Confirmation
 
-DEFINE→PLAN 跃迁要求:
+Requirements for the DEFINE→PLAN transition:
 
-1. 与用户澄清需求范围、边界条件
-2. 产出 spec 文件（格式自定，至少含需求清单）
-3. **用户明确确认**（对话确认 + spec ## Approval 章节标记）
-4. L0 豁免确认，直接进入 IMPLEMENT
+1. Clarify the requirement scope and boundary conditions with the user
+2. Produce a spec file (self-defined format, containing at least a requirements list)
+3. **Explicit user confirmation** (confirmation in conversation + spec ## Approval section marker)
+4. L0 is exempt from confirmation and proceeds directly to IMPLEMENT
 
-### 评估输出模板
+### Assessment Output Template
 
 ```
-## 复杂度评估报告
-- 新增/修改/删除文件: X / X / X
-- 预估行数: XXX
-- 影响分析: [API/DB/配置/部署]
-- 评估结论: **L1/L2/L3**
+## Complexity Assessment Report
+- Added/Modified/Deleted files: X / X / X
+- Estimated lines: XXX
+- Impact analysis: [API/DB/configuration/deployment]
+- Assessment conclusion: **L1/L2/L3**
 ```

@@ -1,56 +1,56 @@
 # Agent Enforcement Governance System — Design Spec
 
-> **复杂度**: L3 | **状态**: Approved (ARCH_REVIEW 5 维全票通过)
-> **层**: Governance (新增，与 Decision/Context/Execution 平行)
+> **Complexity**: L3 | **Status**: Approved (ARCH_REVIEW unanimous across all 5 dimensions)
+> **Layer**: Governance (new; parallel to Decision/Context/Execution)
 
-## 背景与问题
+## Problem
 
-gstack-superpowers-hybrid-skill 定义了 7 条 HARD-GATE（需求锁定、任务确认、Context Hydration、决策冻结、状态跳步禁止等），但全部是自然语言文本——agent 读到决定遵守就遵守，不遵守也没有东西拦截。
+gstack-superpowers-hybrid-skill defines seven HARD-GATEs (requirement locking, task confirmation, context hydration, decision freeze, prohibition on skipping states, etc.), but they are all natural-language text—an agent may choose to comply after reading them, and nothing blocks it if it does not.
 
-现有的约束机制：
-- **Superpowers 层**: 纯文本（HARD-GATE、MUST、Red Flags tables），零可执行约束
-- **GStack 层**: PreToolUse hook（`check-freeze.sh` / `check-careful.sh`），运行时拦截 tool 调用
-- **CI 层**: schema 校验、链接检查、项目完整性验证——不验证流程合规性
+Existing enforcement mechanisms:
+- **Superpowers Layer**: Text only (HARD-GATEs, MUSTs, Red Flags tables), with zero executable enforcement
+- **GStack Layer**: PreToolUse hooks (`check-freeze.sh` / `check-careful.sh`) that intercept tool calls at runtime
+- **CI Layer**: Schema validation, link checks, and project integrity checks—does not verify process compliance
 
-**缺口**: 缺少 process 级别的可执行约束——不验证 agent 走完 DISCOVERY 再编码、不检测决策冻结是否被违反。
+**Gap**: There is no executable process-level enforcement—nothing verifies that the agent completes DISCOVERY before coding, and nothing detects violations of decision freeze.
 
-## 设计
+## Scope
 
-新增 `governance/` 层，与现有三层平行，为流程合规提供可执行约束。
+Add a `governance/` layer, parallel to the existing three layers, to provide executable enforcement for process compliance.
 
-### 架构概览
+### Architecture Overview
 
 ```
 governance/
-├── machine.json               # 状态机拓扑定义
-├── gates.json                  # 门禁规则定义
+├── machine.json               # State-machine topology definition
+├── gates.json                  # Gate rule definitions
 ├── gates/
-│   ├── requirement-lock.sh     # Gate 1: 需求是否锁定
-│   ├── context-hydration.sh    # Gate 2: Context 是否注水
-│   ├── decision-freeze.sh      # Gate 3: 决策是否冻结
-│   └── test-presence.sh        # Gate 4: 测试是否存在
-├── transition.sh               # 跃迁调度入口 ← 唯一入口
-└── state-journal/              # 审计日志目录（gitignored）
+│   ├── requirement-lock.sh     # Gate 1: Are requirements locked?
+│   ├── context-hydration.sh    # Gate 2: Is context hydrated?
+│   ├── decision-freeze.sh      # Gate 3: Are decisions frozen?
+│   └── test-presence.sh        # Gate 4: Do tests exist?
+├── transition.sh               # Transition dispatcher ← single entry point
+└── state-journal/              # Audit log directory (gitignored)
 
 scripts/
-├── guard-decision-freeze.sh    # CI 硬守卫：ADR+实现同 PR → 阻断
-├── guard-test-presence.sh      # CI 软检查：无测试代码变更 → 警告
-└── aggregate-journal.sh        # 聚合 journal 输出流程时间线
+├── guard-decision-freeze.sh    # CI hard guard: ADRs + implementation in same PR → block
+├── guard-test-presence.sh      # CI soft check: code changes without tests → warn
+└── aggregate-journal.sh        # Aggregate journal output into a process timeline
 ```
 
-### 核心流程
+### Core Flow
 
 ```
-agent 在任何状态下调用 transition.sh <from> <to>
-  → 读 machine.json 校验跃迁合法性
-  → 读 gates.json 检查目标状态是否有 gate
-  → 调用对应 gates/<gate>.sh
-  → 写入 state-journal/ 记录
+agent calls transition.sh <from> <to> in any state
+  → read machine.json to validate transition legality
+  → read gates.json to check whether the target state has a gate
+  → invoke the corresponding gates/<gate>.sh
+  → write a record to state-journal/
 ```
 
-### 状态机拓扑
+### State Machine Topology
 
-12 个状态：9 个主流程状态 + ABORTED + IDEA（回退目标）+ 通配状态
+12 states: 9 main workflow states + ABORTED + IDEA (rollback target) + wildcard state
 
 ```
 IDEA → DISCOVERY → REQUIREMENT_LOCK → ARCH_REVIEW
@@ -58,52 +58,54 @@ IDEA → DISCOVERY → REQUIREMENT_LOCK → ARCH_REVIEW
   → SELF_REVIEW → QA → SHIP_REVIEW → RETRO
 ```
 
-**通配跃迁规则**（`machine.json` 中 `from: "*"` 的规则）：
-- `* → ABORTED`: 任意状态可跃迁至 ABORTED（用于异常终止流程）
-- `* → IDEA`: 任意状态可回退至 IDEA（用于决策冻结回滚，需 `reason: decision_freeze_rollback`）
+**Wildcard Transition Rules** (rules with `from: "*"` in `machine.json`):
+- `* → ABORTED`: Any state can transition to ABORTED (for abnormal process termination)
+- `* → IDEA`: Any state can roll back to IDEA (for decision freeze rollback; requires `reason: decision_freeze_rollback`)
 
-这两条通配规则不计入主流程的 10 条顺序跃迁，用于处理异常和回退场景。
+These two wildcard rules are not counted among the 10 sequential transitions of the main workflow; they handle abnormal and rollback scenarios.
 
-绑定 gate 的关键跃迁点：
+Key transition points bound to gates:
 - → CONTEXT_HYDRATION: gate=context-hydration
 - → IMPLEMENTATION: gate=decision-freeze
 - → SELF_REVIEW: gate=test-presence
 - → REQUIREMENT_LOCK: gate=requirement-lock
 
-### 门禁定义（4 gates）
+### Gate Definitions (4 gates)
 
-| Gate | 触发点 | 检查内容 | 失败处理 |
+| Gate | Trigger Point | Check | Failure Handling |
 |------|--------|---------|---------|
-| requirement-lock | → REQUIREMENT_LOCK | spec 文件存在且含用户确认标记 | exit 1 + fix 建议 |
-| context-hydration | → CONTEXT_HYDRATION | 4 个 P0 spec 文件是否存在 | exit 1 + 缺失清单 |
-| decision-freeze | → IMPLEMENTATION | ADR/specs 自 ARCH_REVIEW 后未修改 | exit 1 + 违规文件列表 |
-| test-presence | → SELF_REVIEW | 新增代码有对应测试文件 | exit 1 + 缺失测试列表 |
+| requirement-lock | → REQUIREMENT_LOCK | Spec file exists and contains a user confirmation marker | exit 1 + fix suggestion |
+| context-hydration | → CONTEXT_HYDRATION | Whether the 4 P0 spec files exist | exit 1 + list of missing files |
+| decision-freeze | → IMPLEMENTATION | ADRs/specs have not been modified since ARCH_REVIEW | exit 1 + list of violating files |
+| test-presence | → SELF_REVIEW | New code has corresponding test files | exit 1 + list of missing tests |
 
-### CI 守卫
+### CI Guards
 
-| 守卫 | 级别 | 阻断 | 检测逻辑 |
+| Guard | Level | Blocking | Detection Logic |
 |------|------|------|---------|
-| guard-decision-freeze.sh | CI | **是** | ADR/specs + 实现代码同 PR → error |
-| guard-test-presence.sh | CI | 否 | 实现文件 > 0 且测试文件 = 0 → warning |
+| guard-decision-freeze.sh | CI | **Yes** | ADRs/specs + implementation code in the same PR → error |
+| guard-test-presence.sh | CI | No | Implementation files > 0 and test files = 0 → warning |
 
-### 审计日志
+### Audit Log
 
-- state-journal/ 目录下每个 session 独立文件
-- 每条记录: timestamp, from, to, level, gates_passed, reason
-- gitignored，零 merge 冲突
+- Each session has its own file under state-journal/
+- Each record: timestamp, from, to, level, gates_passed, reason
+- Gitignored; zero merge conflicts
 
-## 边界与不做的
+## Non-Goals
 
-- 不做 PreToolUse hook（不拦截 tool 调用）
-- 不做运行时 gate 强制（agent 可跳过 transition.sh，但有 CI 兜底）
-- journal 不 git 追踪
-- 不修改现有三层结构
+- Do not implement a PreToolUse hook (do not intercept tool calls)
+- Do not enforce gates at runtime (the agent can skip transition.sh, but CI provides a backstop)
+- Do not track the journal in git
+- Do not modify the existing three-layer structure
 
-## 确认 (Approved by user on 2026-05-19)
+## Approval
 
-## 成功标准
+Approved by user on 2026-05-19.
 
-1. transition.sh 能正确校验跃迁并调用 gate → exit 0/1
-2. guard-decision-freeze.sh 能阻断 ADR+实现同 PR → CI error
-3. 4 个 gate 脚本均可独立运行 → exit 0/1
-4. aggregate-journal.sh 能输出格式化时间线
+## Acceptance Criteria
+
+1. transition.sh correctly validates transitions and invokes gates → exit 0/1
+2. guard-decision-freeze.sh blocks ADRs + implementation in the same PR → CI error
+3. All 4 gate scripts can run independently → exit 0/1
+4. aggregate-journal.sh outputs a formatted timeline

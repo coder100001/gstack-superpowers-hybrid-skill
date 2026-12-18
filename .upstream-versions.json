@@ -14,12 +14,12 @@
     "skill_path": "skills/gstack/"
   },
   "hybrid": {
-    "description": "Superpowers + GStack 混合流程",
+    "description": "Superpowers + GStack hybrid workflow",
     "skill_count":        1,
     "path": "skills/hybrid/"
   },
   "custom": {
-    "description": "自定义扩展技能",
+    "description": "Custom extension skills",
     "path": "skills/custom/"
   },
   "last_sync": "2026-07-26"

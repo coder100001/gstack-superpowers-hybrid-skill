@@ -8,250 +8,250 @@ hydration:
 
 # Domain Boundaries
 
-> **层**: Context Layer · **职责**: 领域边界运行时契约
-> **生命周期**: 项目级别，持续生效
-> **更新条件**: 仅通过 Decision Layer 审议后更新
+> **Layer**: Context Layer · **Responsibility**: Runtime contract for domain boundaries
+> **Lifecycle**: Project-level, continuously active
+> **Update Condition**: Updated only after Decision Layer review
 
 ---
 
-## 1. 领域划分
+## 1. Domain Division
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                            Hybrid Skills 领域地图                                │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│  ┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────┐   │
-│  │   Context Domain    │  │   Orchestration     │  │   Execution Domain  │   │
-│  │   (上下文契约)       │  │   Domain (流程编排)  │  │   (执行交付)        │   │
-│  │                     │  │                     │  │                     │   │
-│  │  - project-spec     │  │  - gs-hybrid-v3     │  │  - 代码实现         │   │
-│  │  - architecture-spec│  │  - 复杂度评估       │  │  - 测试执行         │   │
-│  │  - constraints-spec │  │  - 阶段调度         │  │  - 文档生成         │   │
-│  │  - domain-boundaries│  │  - 技能路由         │  │  - 部署验证         │   │
-│  └─────────────────────┘  └─────────────────────┘  └─────────────────────┘   │
-│           │                         │                         │                │
-│           └─────────────────────────┼─────────────────────────┘                │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                       Hybrid Skills Domain Map                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐      │
+│  │  Context Domain    │  │  Orchestration     │  │  Execution Domain  │      │
+│  │  (Context Contract)│  │  Domain (Workflow) │  │  (Delivery)        │      │
+│  │                    │  │                    │  │                    │      │
+│  │ - project-spec     │  │ - gs-hybrid-v3     │  │ - Code implement.  │      │
+│  │ - architecture-spec│  │ - Complexity eval  │  │ - Test execution   │      │
+│  │ - constraints-spec │  │ - Phase scheduling │  │ - Documentation    │      │
+│  │ - domain-boundaries│  │ - Skill routing    │  │ - Deploy validation│      │
+│  └────────────────────┘  └────────────────────┘  └────────────────────┘      │
+│            │                        │                         │                │
+│            └────────────────────────┼─────────────────────────┘                │
 │                                     │                                          │
-│  ┌─────────────────────────────────────────────────────────────────────────┐  │
-│  │                        Skills Domain (技能域)                            │  │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐ │  │
-│  │  │ Superpowers  │  │    GStack    │  │    Hybrid    │  │   Custom   │ │  │
-│  │  │   技能集     │  │   技能集     │  │   技能集     │  │   技能集   │ │  │
-│  │  └──────────────┘  └──────────────┘  └──────────────┘  └────────────┘ │  │
-│  └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│  ┌─────────────────────────────────────────────────────────────────────────┐  │
-│  │                       Tools Domain (工具域)                              │  │
-│  │  - GStack 工具脚本 (61+)                                                │  │
-│  │  - 浏览器自动化                                                           │  │
-│  │  - 代码分析工具                                                           │  │
-│  │  - 项目管理脚本                                                           │  │
-│  └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+│  ┌──────────────────────────────────────────────────────────────────────────┐ │
+│  │                       Skills Domain (Skill Sets)                          │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  │ │
+│  │  │ Superpowers  │  │    GStack    │  │    Hybrid    │  │   Custom   │  │ │
+│  │  │   skills     │  │   skills     │  │   skills     │  │   skills   │  │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └────────────┘  │ │
+│  └──────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────────┐ │
+│  │                        Tools Domain (Tooling)                            │ │
+│  │  - GStack tool scripts (61+)                                             │ │
+│  │  - Browser automation                                                    │ │
+│  │  - Code analysis tools                                                   │ │
+│  │  - Project management scripts                                            │ │
+│  └──────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. 各领域详细定义
+## 2. Detailed Domain Definitions
 
-### Context Domain（上下文契约域）
-- **职责**: 定义项目约束、架构规范、领域边界
-- **位置**: `context-layer/`
-- **核心模块**:
-  - `specs/` - 契约规范
-- **对外接口**: Hydration API
-- **依赖**: 无
-- **禁止**:
-  - 包含业务逻辑
-  - 直接调用其他域
-  - 运行时动态修改契约
+### Context Domain
+- **Responsibility**: Define project constraints, architecture standards, and domain boundaries
+- **Location**: `context-layer/`
+- **Core Modules**:
+  - `specs/` - Contract specifications
+- **External Interface**: Context hydration API
+- **Dependencies**: None
+- **Prohibited**:
+  - Containing business logic
+  - Directly calling other domains
+  - Dynamically modifying contracts at runtime
 
-### Orchestration Domain（流程编排域）
-- **职责**: 复杂度评估、阶段调度、技能路由
-- **位置**: `skills/hybrid/gs-hybrid-v3/`
-- **核心模块**:
-  - 复杂度评估模块
-  - 阶段调度模块
-  - 技能路由模块
-- **对外接口**: 主流程入口
-- **依赖**: Context Domain, Skills Domain
-- **禁止**:
-  - 直接实现具体技能
-  - 绕过 Context 约束
-  - 执行持久化操作
+### Orchestration Domain
+- **Responsibility**: Complexity assessment, phase scheduling, and skill routing
+- **Location**: `skills/hybrid/gs-hybrid-v3/`
+- **Core Modules**:
+  - Complexity assessment module
+  - Phase scheduling module
+  - Skill routing module
+- **External Interface**: Main workflow entry point
+- **Dependencies**: Context Domain, Skills Domain
+- **Prohibited**:
+  - Directly implementing specific skills
+  - Bypassing Context constraints
+  - Performing persistent operations
 
-### Execution Domain（执行交付域）
-- **职责**: 代码实现、测试执行、文档生成、部署验证
-- **位置**: `execution-layer/` + 项目根目录
-- **核心模块**:
-  - 代码实现引擎
-  - 测试执行引擎
-  - 文档生成器
-- **对外接口**: Implementation API
-- **依赖**: Context Domain, Orchestration Domain, Skills Domain, Tools Domain
-- **禁止**:
-  - 未经验证直接提交
-  - 破坏项目结构
-  - 绕过契约执行
+### Execution Domain
+- **Responsibility**: Code implementation, test execution, documentation generation, and deployment verification
+- **Location**: `execution-layer/` + project root
+- **Core Modules**:
+  - Code implementation engine
+  - Test execution engine
+  - Documentation generator
+- **External Interface**: Implementation API
+- **Dependencies**: Context Domain, Orchestration Domain, Skills Domain, Tools Domain
+- **Prohibited**:
+  - Committing directly without verification
+  - Breaking the project structure
+  - Bypassing contracts to execute
 
-### Skills Domain（技能域）
-- **职责**: 提供各类技能实现
-- **位置**: `skills/`
-- **子域**:
-  - **Superpowers 子域**: 原生 AI 工程技能
-  - **GStack 子域**: 浏览器自动化和 QA 技能
-  - **Hybrid 子域**: 混合编排技能
-  - **Custom 子域**: 用户自定义技能
-- **对外接口**: 统一 SKILL.md 接口
-- **依赖**: Context Domain, Tools Domain
-- **禁止**:
-  - 技能间直接依赖
-  - 共享内部状态
-  - 破坏技能隔离
+### Skills Domain
+- **Responsibility**: Provide implementations of various skills
+- **Location**: `skills/`
+- **Subdomains**:
+  - **Superpowers Subdomain**: Native AI engineering skills
+  - **GStack Subdomain**: Browser automation and QA skills
+  - **Hybrid Subdomain**: Hybrid orchestration skills
+  - **Custom Subdomain**: User-defined skills
+- **External Interface**: Unified SKILL.md interface
+- **Dependencies**: Context Domain, Tools Domain
+- **Prohibited**:
+  - Direct dependencies between skills
+  - Sharing internal state
+  - Breaking skill isolation
 
-### Tools Domain（工具域）
-- **职责**: 提供底层工具支持
-- **位置**: `gstack-skills/bin/`, `scripts/`
-- **核心工具**:
-  - GStack 工具集（61+）
-  - 项目管理脚本
-  - 事件钩子
-- **对外接口**: 命令行接口
-- **依赖**: 无（独立可运行）
-- **禁止**:
-  - 依赖上层域
-  - 修改项目契约
-  - 执行未授权操作
-
----
-
-## 3. 隔离规则
-
-### 领域隔离
-- 每个领域独立维护自身状态
-- 领域间通过明确接口通信
-- 禁止领域间直接访问内部数据
-- 领域内变更不影响其他领域
-
-### 技能隔离
-- 每个技能独立运行
-- 技能间不共享内存状态
-- 技能通过文件/标准 IO 传递数据
-- 技能失败不影响其他技能
-
-### 工具隔离
-- 工具独立可执行
-- 工具通过命令行参数配置
-- 工具输出结构化数据
-- 工具无持久化副作用（除非明确）
+### Tools Domain
+- **Responsibility**: Provide underlying tool support
+- **Location**: `gstack-skills/bin/`, `scripts/`
+- **Core Tools**:
+  - GStack toolset (61+)
+  - Project management scripts
+  - Event hooks
+- **External Interface**: Command-line interface
+- **Dependencies**: None (independently runnable)
+- **Prohibited**:
+  - Depending on higher-level domains
+  - Modifying project contracts
+  - Performing unauthorized operations
 
 ---
 
-## 4. 跨域通信方式
+## 3. Isolation Rules
 
-### 通信原则
-- 所有跨域通信必须通过定义好的接口
-- 通信数据必须结构化（JSON 优先）
-- 通信必须有明确的契约
-- 通信必须记录日志
+### Domain Isolation
+- Each domain independently maintains its own state
+- Domains communicate through explicit interfaces
+- Direct access to internal data between domains is prohibited
+- Changes within a domain do not affect other domains
 
-### Context → 其他域
-- **方式**: 文件读取（契约加载）
-- **契约**: 规范的 Markdown 格式
-- **方向**: 单向只读
-- **频率**: 初始化时加载
+### Skill Isolation
+- Each skill runs independently
+- Skills do not share in-memory state
+- Skills pass data through files/standard IO
+- A skill failure does not affect other skills
+
+### Tool Isolation
+- Tools are independently executable
+- Tools are configured through command-line arguments
+- Tools output structured data
+- Tools have no persistent side effects (unless explicitly specified)
+
+---
+
+## 4. Cross-Domain Communication
+
+### Communication Principles
+- All cross-domain communication must go through defined interfaces
+- Communication data must be structured (JSON preferred)
+- Communication must have explicit contracts
+- Communication must be logged
+
+### Context → Other Domains
+- **Method**: File reading (contract loading)
+- **Contract**: Standard Markdown format
+- **Direction**: Unidirectional, read-only
+- **Frequency**: Loaded at initialization
 
 ### Orchestration → Skills
-- **方式**: 技能调用（按 SKILL.md 契约）
-- **契约**: 参数/输出定义
-- **方向**: 单向请求-响应
-- **频率**: 按需调用
+- **Method**: Skill invocation (per SKILL.md contract)
+- **Contract**: Parameter/output definitions
+- **Direction**: Unidirectional request-response
+- **Frequency**: On demand
 
 ### Orchestration → Execution
-- **方式**: 计划传递 + 回调
-- **契约**: PLAN.md 格式
-- **方向**: 双向（计划下发 + 状态反馈）
-- **频率**: 任务期间持续
+- **Method**: Plan handoff + callbacks
+- **Contract**: PLAN.md format
+- **Direction**: Bidirectional (plan dispatch + status feedback)
+- **Frequency**: Continuous during the task
 
 ### Skills → Tools
-- **方式**: 命令行调用
-- **契约**: CLI 参数 + 退出码
-- **方向**: 单向请求-响应
-- **频率**: 按需调用
+- **Method**: Command-line invocation
+- **Contract**: CLI arguments + exit codes
+- **Direction**: Unidirectional request-response
+- **Frequency**: On demand
 
 ---
 
-## 5. 数据流转规范
+## 5. Data Flow Specifications
 
-### 数据流方向
+### Data Flow Direction
 ```
-用户输入
+User input
     ↓
-Orchestration (复杂度评估)
+Orchestration (complexity assessment)
     ↓
-Skills (按需调用)
+Skills (invoked on demand)
     ↓
-Execution (代码实现)
+Execution (code implementation)
     ↓
-输出交付
+Deliver output
 ```
 
-### 数据契约
+### Data Contracts
 - **ADR**: `decision-layer/adr/ADR-NNN-title.md`
-- **实现计划**: `specs/plans/PLAN-XXX.md`
-- **中间状态**: 临时文件（规范位置）
-- **最终输出**: 项目文件 + 报告
+- **Implementation Plan**: `specs/plans/PLAN-XXX.md`
+- **Intermediate State**: Temporary files (standard location)
+- **Final Output**: Project files + reports
 
-### 数据一致性
-- 所有数据变更必须可追踪
-- 关键数据必须有版本
-- 数据格式必须向后兼容
-- 数据清理必须明确
-
----
-
-## 6. 禁用模式
-
-> 通用禁止模式见 [shared-prohibitions.md](./shared-prohibitions.md)。
-> 本文件仅列出领域边界特有的禁止项：
-
-- XP-001: 禁止绕过接口直接访问其他域内部
-- XP-002: 禁止跨域共享内存状态
-- XP-003: 禁止跨域直接修改数据
+### Data Consistency
+- All data changes must be traceable
+- Critical data must be versioned
+- Data formats must be backward compatible
+- Data cleanup must be explicit
 
 ---
 
-## 7. 领域演进规则
+## 6. Prohibited Patterns
 
-### 新增领域
-- 必须经过 Decision Layer 审批
-- 必须明确职责和边界
-- 必须定义接口契约
-- 必须更新此文档
+> See [shared-prohibitions.md](./shared-prohibitions.md) for shared prohibitions.
+> This file lists only domain-boundary-specific prohibitions:
 
-### 修改领域
-
-> **复杂度分级**: L1/L2/L3 的判定标准以 [01-define.md](../../skills/hybrid/gs-hybrid-v3/modules/01-define.md) 为唯一真相源。本节仅描述领域变更影响范围。
-- L1: 内部优化，不影响接口
-- L2: 接口变更，向后兼容
-- L3: 架构重构，全局影响
-
-### 废弃领域
-- 必须有明确的迁移路径
-- 必须保留至少 2 个版本周期
-- 必须通知所有使用者
-- 必须更新所有相关文档
+- XP-001: Do not bypass interfaces to directly access another domain's internals
+- XP-002: Do not share in-memory state across domains
+- XP-003: Do not directly modify data across domains
 
 ---
 
-## 8. 契约更新历史
+## 7. Domain Evolution Rules
 
-| 日期 | 变更内容 | 变更人 | ADR 引用 |
+### Adding a Domain
+- Must be approved by the Decision Layer
+- Must define responsibilities and boundaries clearly
+- Must define interface contracts
+- Must update this document
+
+### Modifying a Domain
+
+> **Complexity Classification**: The criteria for L1/L2/L3 are defined by [01-define.md](../../skills/hybrid/gs-hybrid-v3/modules/01-define.md) as the single source of truth. This section describes the scope of impact of domain changes only.
+- L1: Internal optimization with no interface impact
+- L2: Interface changes, backward compatible
+- L3: Architecture refactoring with global impact
+
+### Deprecating a Domain
+- Must have a clear migration path
+- Must be retained for at least 2 version cycles
+- Must notify all users
+- Must update all related documentation
+
+---
+
+## 8. Contract Change History
+
+| Date | Change | Author | ADR Reference |
 |:----|:---------|:-------|:---------|
-| 2026-05-16 | 初始创建 | AI | ADR-008 |
+| 2026-05-16 | Initial creation | AI | ADR-008 |
 
 ---
 
-**关联文件**: [project-spec](./project-spec.md) · [architecture-spec](./architecture-spec.md) · [constraints-spec](./constraints-spec.md)
+**Related Files**: [project-spec](./project-spec.md) · [architecture-spec](./architecture-spec.md) · [constraints-spec](./constraints-spec.md)

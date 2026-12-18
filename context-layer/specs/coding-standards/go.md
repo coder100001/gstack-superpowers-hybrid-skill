@@ -1,7 +1,7 @@
 # Go Coding Standards
 
-> **模块**: 编码规则 · **ID 前缀**: `GO-*`
-> **适用**: Go / Golang
+> **Module**: Coding Standards · **ID Prefix**: `GO-*`
+> **Applies To**: Go / Golang
 
 ---
 
@@ -9,9 +9,9 @@
 
 | Category | ID Range | Count | Severity Mix |
 |:---------|:---------|:-----:|:-------------|
-| 命名规范 | GO-N001 ~ GO-N006 | 6 | 3 error / 0 warning / 3 info |
-| 错误处理 | GO-E001 ~ GO-E005 | 5 | 2 error / 2 warning / 1 info |
-| 并发 | GO-C001 ~ GO-C005 | 5 | 3 error / 1 warning / 1 info |
+| Naming Conventions | GO-N001 ~ GO-N006 | 6 | 3 error / 0 warning / 3 info |
+| Error Handling | GO-E001 ~ GO-E005 | 5 | 2 error / 2 warning / 1 info |
+| Concurrency | GO-C001 ~ GO-C005 | 5 | 3 error / 1 warning / 1 info |
 
 ---
 
@@ -52,4 +52,4 @@
 
 ---
 
-**关联**: [index.md](./index.md) · [common.md](./common.md)
+**Related Files**: [index.md](./index.md) · [common.md](./common.md)
