@@ -18,7 +18,7 @@ if ! git rev-parse --git-dir &>/dev/null; then
 fi
 
 if git rev-parse HEAD &>/dev/null 2>&1; then
-  MERGE_BASE=$(git merge-base HEAD "origin/$BASE" 2>/dev/null || "")
+  MERGE_BASE=$(git merge-base HEAD "origin/$BASE" 2>/dev/null || echo "")
   if [[ -z "$MERGE_BASE" ]]; then
     MERGE_BASE=$(git merge-base HEAD "$BASE" 2>/dev/null || echo "")
   fi
