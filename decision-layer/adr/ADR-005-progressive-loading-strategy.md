@@ -1,26 +1,26 @@
-# ADR-005: 渐进式加载策略
+# ADR-005: Progressive Loading Strategy
 
-- **状态**: ✅ 活跃
-- **日期**: 2026-01-19
-- **影响范围**: context-layer
+- **Status**: ✅ Active
+- **Date**: 2026-01-19
+- **Scope**: context-layer
 
-## 背景
+## Context
 
-一次性全量加载所有技能和上下文模块导致初始 token 消耗过高（> 50KB），会话启动慢，且大量未使用的模块浪费上下文窗口，影响 Agent 响应质量。
+Loading all skills and context modules at once caused excessive initial token consumption (> 50KB), slow session startup, and wasted context window space on many unused modules, degrading agent response quality.
 
-## 决策
+## Decision
 
-采用**按需渐进加载**策略：
+Adopt an **on-demand progressive loading** strategy:
 
-- 初始加载仅包含核心路由和复杂度评估模块（< 20KB token）
-- 运行时根据复杂度评估结果动态加载所需模块
-- 单模块大小严格控制在 < 10KB
-- 峰值上下文控制在 < 30KB token
+- Initial loading includes only core routing and complexity assessment modules (< 20KB of tokens)
+- Modules are loaded dynamically at runtime based on the complexity assessment result
+- Each module is strictly limited to < 10KB
+- Peak context is capped at < 30KB of tokens
 
-## 后果
+## Consequences
 
-- **正面**: 初始加载时间显著缩短
-- **正面**: 上下文窗口高效利用，减少浪费
-- **正面**: 支持更大规模技能库的扩展
-- **负面**: 引入运行时动态加载的复杂性
-- **负面**: 模块间可能产生隐式依赖延迟
+- **Positive**: Initial load time is significantly reduced
+- **Positive**: The context window is used efficiently, reducing waste
+- **Positive**: Supports expansion to a larger skill library
+- **Negative**: Introduces the complexity of runtime dynamic loading
+- **Negative**: Implicit dependency delays may arise between modules

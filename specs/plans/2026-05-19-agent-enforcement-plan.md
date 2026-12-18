@@ -64,29 +64,29 @@
       "name": "requirement-lock",
       "script": "governance/gates/requirement-lock.sh",
       "applies_to": ["REQUIREMENT_LOCK"],
-      "check": "用户是否明确确认了需求清单",
-      "fail_message": "REQUIREMENT_LOCK 未通过：用户未确认需求"
+      "check": "Has the user explicitly confirmed the requirements list?",
+      "fail_message": "REQUIREMENT_LOCK failed: the user has not confirmed requirements"
     },
     {
       "name": "context-hydration",
       "script": "governance/gates/context-hydration.sh",
       "applies_to": ["CONTEXT_HYDRATION"],
-      "check": "所有 P0 Spec 文件是否存在",
-      "fail_message": "CONTEXT_HYDRATION 未通过：缺少上下文契约文件"
+      "check": "Do all P0 spec files exist?",
+      "fail_message": "CONTEXT_HYDRATION failed: context contract files are missing"
     },
     {
       "name": "decision-freeze",
       "script": "governance/gates/decision-freeze.sh",
       "applies_to": ["IMPLEMENTATION"],
-      "check": "自上次 ARCH_REVIEW 后 ADR/specs 是否未被修改",
-      "fail_message": "决策冻结违规：IMPLEMENTATION 期间不得修改 ADR 或 Specs"
+      "check": "Have ADRs/specs remained unchanged since the last ARCH_REVIEW?",
+      "fail_message": "Decision-freeze violation: ADRs and specs must not change during IMPLEMENTATION"
     },
     {
       "name": "test-presence",
       "script": "governance/gates/test-presence.sh",
       "applies_to": ["SELF_REVIEW"],
-      "check": "本次变更是否包含对应测试文件",
-      "fail_message": "没有对应测试的代码不能进入 SELF_REVIEW"
+      "check": "Does this change include corresponding test files?",
+      "fail_message": "Code without corresponding tests cannot enter SELF_REVIEW"
     }
   ]
 }
@@ -115,23 +115,23 @@ git commit -m "feat(governance): add state machine and gate definitions"
 set -euo pipefail
 IFS=$'\n\t'
 
-# requirement-lock.sh — 检查 REQUIREMENT_LOCK 是否已通过
-# 验证条件：context-layer/specs/ 下有当天 spec 文件，且包含 ## Approval 标记
+# requirement-lock.sh — check whether REQUIREMENT_LOCK has passed
+# Condition: a same-day spec file exists in context-layer/specs/ and contains an ## Approval section
 
 SPEC_DIR="context-layer/specs"
 today=$(date +%Y-%m-%d)
 
 specs=$(ls "$SPEC_DIR"/"$today"-*-spec.md 2>/dev/null || true)
 if [[ -z "$specs" ]]; then
-  echo "REQUIREMENT_LOCK 未通过：未找到 spec 文件 ($SPEC_DIR/$today-*-spec.md)"
+  echo "REQUIREMENT_LOCK failed: no spec file found ($SPEC_DIR/$today-*-spec.md)"
   exit 1
 fi
 
 latest=$(echo "$specs" | tail -1)
-if grep -q "^##.*确认\|^##.*Approval\|^##.*approved" "$latest" 2>/dev/null; then
+if grep -q "^##.*Approval\|^##.*approved\|^##.*confirmed" "$latest" 2>/dev/null; then
   exit 0
 else
-  echo "REQUIREMENT_LOCK 未通过：$latest 缺少确认标记"
+  echo "REQUIREMENT_LOCK failed: $latest is missing a confirmation marker"
   exit 1
 fi
 ```
@@ -165,8 +165,8 @@ git commit -m "feat(governance): add requirement-lock gate"
 set -euo pipefail
 IFS=$'\n\t'
 
-# context-hydration.sh — 检查 CONTEXT_HYDRATION 是否已通过
-# 验证条件：所有 P0 上下文契约文件存在
+# context-hydration.sh — check whether CONTEXT_HYDRATION has passed
+# Condition: all P0 context contract files exist
 
 required=("project-spec" "architecture-spec" "constraints-spec" "domain-boundaries")
 missing=()
@@ -178,7 +178,7 @@ for asset in "${required[@]}"; do
 done
 
 if [[ ${#missing[@]} -gt 0 ]]; then
-  echo "CONTEXT_HYDRATION 未通过：缺少上下文契约文件"
+  echo "CONTEXT_HYDRATION failed: context contract files are missing"
   printf '  - %s\n' "${missing[@]}"
   exit 1
 fi
@@ -215,9 +215,9 @@ git commit -m "feat(governance): add context-hydration gate"
 set -euo pipefail
 IFS=$'\n\t'
 
-# decision-freeze.sh — 检查 IMPLEMENTATION 期间决策冻结
-# 验证条件：ADR 和 specs 在进入 IMPLEMENTATION 后未被修改
-# 通过 HEAD~1 的 git diff 检测冻结区变更
+# decision-freeze.sh — check decision freeze during IMPLEMENTATION
+# Condition: ADRs and specs have not changed since entering IMPLEMENTATION
+# Detect frozen-area changes with git diff against HEAD~1
 
 FROZEN_PATTERNS="^decision-layer/adr/|^context-layer/specs/"
 
@@ -226,10 +226,10 @@ if ! git rev-parse --git-dir &>/dev/null; then
 fi
 
 if git diff HEAD~1 --name-only 2>/dev/null | grep -qE "$FROZEN_PATTERNS"; then
-  echo "决策冻结违规：IMPLEMENTATION 期间修改了以下冻结文件："
+  echo "Decision-freeze violation: the following frozen files changed during IMPLEMENTATION:"
   git diff HEAD~1 --name-only | grep -E "$FROZEN_PATTERNS" | sed 's/^/  - /'
   echo ""
-  echo "修复：退回 Decision Layer 重新审议后再修改"
+  echo "Fix: return to Decision Layer for review before modifying frozen files"
   exit 1
 fi
 
@@ -265,8 +265,8 @@ git commit -m "feat(governance): add decision-freeze gate"
 set -euo pipefail
 IFS=$'\n\t'
 
-# test-presence.sh — 检查 SELF_REVIEW 前是否有测试文件
-# 验证条件：新增/修改的实现文件有对应的测试文件
+# test-presence.sh — check for test files before SELF_REVIEW
+# Condition: added/modified implementation files have corresponding tests
 
 if ! git rev-parse --git-dir &>/dev/null; then
   exit 0
@@ -283,7 +283,7 @@ missing=()
 while IFS= read -r src; do
   base="${src%.*}"
   ext="${src##*.}"
-  # 查找 test 文件
+  # Look for a test file
   test_found=false
   for test_ext in py js ts go rs sh; do
     if ls "${base}_test.${test_ext}" "${base}.test.${test_ext}" 2>/dev/null | grep -q .; then
@@ -291,7 +291,7 @@ while IFS= read -r src; do
       break
     fi
   done
-  # 也检查 tests/ 目录下的对应文件
+  # Also check for a corresponding file under tests/
   test_path="tests/${src}"
   for test_ext in py js ts go rs sh; do
     if ls "${test_path%.*}_test.${test_ext}" "${test_path%.*}.test.${test_ext}" 2>/dev/null | grep -q .; then
@@ -305,7 +305,7 @@ while IFS= read -r src; do
 done < <(echo "$src_files")
 
 if [[ ${#missing[@]} -gt 0 ]]; then
-  echo "test-presence 未通过：以下文件缺少测试："
+  echo "test-presence failed: the following files are missing tests:"
   printf '  - %s\n' "${missing[@]}"
   exit 1
 fi
@@ -342,9 +342,9 @@ git commit -m "feat(governance): add test-presence gate"
 set -euo pipefail
 IFS=$'\n\t'
 
-# transition.sh — 状态跃迁入口
-# 用法: ./governance/transition.sh <from> <to> [--level L3] [--reason string]
-# 示例: ./governance/transition.sh IDEA DISCOVERY --level L3 --reason "new feature"
+# transition.sh — state-transition entry point
+# Usage: ./governance/transition.sh <from> <to> [--level L3] [--reason string]
+# Example: ./governance/transition.sh IDEA DISCOVERY --level L3 --reason "new feature"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MACHINE_FILE="$SCRIPT_DIR/machine.json"
@@ -353,7 +353,7 @@ JOURNAL_DIR="$SCRIPT_DIR/state-journal"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 if [[ $# -lt 2 ]]; then
-  echo "用法: transition.sh <from> <to> [--level L1|L2|L3] [--reason <reason>]"
+  echo "Usage: transition.sh <from> <to> [--level L1|L2|L3] [--reason <reason>]"
   exit 1
 fi
 
@@ -366,13 +366,13 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --level) LEVEL="$2"; shift 2 ;;
     --reason) REASON="$2"; shift 2 ;;
-    *) echo "未知参数: $1"; exit 1 ;;
+    *) echo "Unknown argument: $1"; exit 1 ;;
   esac
 done
 
-# 1. 校验跃迁合法性
+# 1. Validate transition legality
 if [[ ! -f "$MACHINE_FILE" ]]; then
-  echo "错误: machine.json 不存在"
+  echo "Error: machine.json does not exist"
   exit 1
 fi
 
@@ -393,8 +393,8 @@ for t in m['transitions']:
 " 2>/dev/null)
 
 if [[ "$is_valid" != true ]]; then
-  echo "非法跃迁: $FROM → $TO"
-  echo "合法跃迁:"
+  echo "Invalid transition: $FROM → $TO"
+  echo "Valid transitions:"
   python3 -c "
 import json
 with open('$MACHINE_FILE') as f:
@@ -402,11 +402,11 @@ with open('$MACHINE_FILE') as f:
 for t in m['transitions']:
     f = t['from'] if t['from'] != '*' else 'ANY'
     print(f'  {f} → {t[\"to\"]} ${t.get(\"reason\",\"\")}')
-" 2>/dev/null || echo "  (无法读取 machine.json)"
+" 2>/dev/null || echo "  (unable to read machine.json)"
   exit 1
 fi
 
-# 2. 检查目标状态是否有 gate
+# 2. Check whether the target state has a gate
 gate_name=""
 if [[ -f "$GATES_FILE" ]]; then
   gate_name=$(python3 -c "
@@ -421,26 +421,26 @@ for gate in g['gates']:
 " 2>/dev/null || echo "")
 fi
 
-# 3. 如果有 gate，执行对应脚本
+# 3. If a gate exists, run its script
 if [[ -n "$gate_name" ]]; then
   gate_script="$SCRIPT_DIR/gates/$gate_name.sh"
   if [[ -f "$gate_script" ]]; then
     echo "Gate: $gate_name"
     if ! bash "$gate_script"; then
-      echo "跃迁被阻断: $FROM → $TO (gate: $gate_name)"
+      echo "Transition blocked: $FROM → $TO (gate: $gate_name)"
       exit 1
     fi
-    echo "Gate 通过: $gate_name"
+    echo "Gate passed: $gate_name"
     gates_passed="$gate_name"
   else
-    echo "Gate 脚本不存在: $gate_script（跳过）"
+    echo "Gate script does not exist: $gate_script (skipped)"
     gates_passed=""
   fi
 else
   gates_passed=""
 fi
 
-# 4. 写入 journal
+# 4. Write to the journal
 mkdir -p "$JOURNAL_DIR"
 journal_file="$JOURNAL_DIR/$(date +%Y-%m-%d).json"
 entry=$(cat <<EOF
@@ -449,12 +449,12 @@ EOF
 )
 echo "$entry" >> "$journal_file"
 
-# 5. 打印摘要
+# 5. Print the summary
 echo ""
-echo "=== 状态跃迁完成 ==="
-echo "跃迁: $FROM → $TO"
-echo "级别: $LEVEL"
-echo "Gate: ${gates_passed:-无}"
+echo "=== State Transition Complete ==="
+echo "Transition: $FROM → $TO"
+echo "Level: $LEVEL"
+echo "Gate: ${gates_passed:-none}"
 echo "Journal: $journal_file"
 ```
 
@@ -488,9 +488,9 @@ git commit -m "feat(governance): add transition.sh entry point"
 set -euo pipefail
 IFS=$'\n\t'
 
-# guard-decision-freeze.sh — CI 硬守卫
-# 在 PR pipeline 中执行，检测决策冻结是否被违反
-# 违反条件：同一 PR 同时修改 ADR/specs 和实现代码
+# guard-decision-freeze.sh — CI hard guard
+# Runs in the PR pipeline to detect decision-freeze violations
+# Violation condition: the same PR changes ADRs/specs and implementation code
 
 BASE="${1:-main}"
 
@@ -506,19 +506,19 @@ adr_count=$(echo "$changed" | grep -cE "^decision-layer/adr/|^context-layer/spec
 impl_count=$(echo "$changed" | grep -cE "^skills/hybrid/|^skills/superpowers/|^scripts/" || true)
 
 if [[ $adr_count -gt 0 && $impl_count -gt 0 ]]; then
-  echo "❌ 决策冻结违规：同时变更了冻结区和执行区"
+  echo "❌ Decision-freeze violation: both frozen and execution areas changed"
   echo ""
-  echo "冻结区文件 ($adr_count):"
+  echo "Frozen-area files ($adr_count):"
   echo "$changed" | grep -E "^decision-layer/adr/|^context-layer/specs/" | sed 's/^/  /'
   echo ""
-  echo "执行区文件 ($impl_count):"
+  echo "Execution-area files ($impl_count):"
   echo "$changed" | grep -E "^skills/hybrid/|^skills/superpowers/|^scripts/" | sed 's/^/  /'
   echo ""
-  echo "修复方案：将冻结变更拆到独立 PR，或用变更流程退回 Decision Layer"
+  echo "Fix: split frozen changes into a separate PR or use the change flow to return to Decision Layer"
   exit 1
 fi
 
-echo "✅ 决策冻结检查通过"
+echo "✅ Decision-freeze check passed"
 ```
 
 - [ ] **Step 2: Create guard-test-presence.sh**
@@ -528,9 +528,9 @@ echo "✅ 决策冻结检查通过"
 set -euo pipefail
 IFS=$'\n\t'
 
-# guard-test-presence.sh — CI 软检查
-# 在 PR pipeline 中执行，警告无测试的代码变更
-# warning 不阻断，仅做记录
+# guard-test-presence.sh — CI soft check
+# Runs in the PR pipeline and warns about code changes without tests
+# Warnings do not block; they are recorded only
 
 BASE="${1:-main}"
 
@@ -541,11 +541,11 @@ test_count=$(git diff --name-only --diff-filter=A HEAD "$(git merge-base HEAD "$
   grep -cP '_test\.(py|js|ts|go|rs|sh)$' || true)
 
 if [[ $src_count -gt 0 && $test_count -eq 0 ]]; then
-  echo "⚠️  $src_count 个文件变更但没有新增测试"
-  echo "   建议补充测试后再合并"
+  echo "⚠️  $src_count files changed without adding tests"
+  echo "   Add tests before merging"
 fi
 
-echo "✅ 测试存在检查完成"
+echo "✅ Test-presence check complete"
 ```
 
 - [ ] **Step 3: Make both executable**
@@ -577,7 +577,7 @@ git commit -m "feat(governance): add CI guard scripts"
 set -euo pipefail
 IFS=$'\n\t'
 
-# aggregate-journal.sh — 聚合所有 journal 文件，输出流程时间线
+# aggregate-journal.sh — aggregate all journal files into a process timeline
 
 JOURNAL_DIR="governance/state-journal"
 
@@ -586,7 +586,7 @@ if [[ ! -d "$JOURNAL_DIR" ]]; then
   exit 0
 fi
 
-echo "=== 状态跃迁时间线 ==="
+echo "=== State Transition Timeline ==="
 echo ""
 
 for f in "$JOURNAL_DIR"/*.json; do
@@ -601,7 +601,7 @@ for f in "$JOURNAL_DIR"/*.json; do
 done
 
 echo ""
-echo "=== 聚合完成 ==="
+echo "=== Aggregation Complete ==="
 ```
 
 - [ ] **Step 2: Make executable**
@@ -655,34 +655,34 @@ git commit -m "ci(governance): add decision freeze and test presence guards"
 
 ---
 
-## gs-hybrid 增强
+## gs-hybrid Enhancements
 
-### A. 风险评估
+### A. Risk Assessment
 
-| 风险 | 概率 | 影响 | 缓解措施 | 关联 Task |
+| Risk | Likelihood | Impact | Mitigation | Related Task |
 |------|------|------|---------|:---------:|
-| CI guard 误拦合法 PR | 低 | 中 | guard-test-presence.sh 只 warning 不阻断 | Task 7 |
-| transition.sh 中 python3 调用失败 | 低 | 中 | JSON 解析失败时 fallback 到错误提示 | Task 6 |
-| test-presence.sh 匹配规则不准确 | 中 | 低 | 采用宽松匹配（多后缀多路径） | Task 5 |
+| CI guard falsely blocks a valid PR | Low | Medium | guard-test-presence.sh only warns and does not block | Task 7 |
+| python3 call fails in transition.sh | Low | Medium | Fall back to an error message when JSON parsing fails | Task 6 |
+| test-presence.sh matching rules are inaccurate | Medium | Low | Use loose matching (multiple suffixes and paths) | Task 5 |
 
-### B. 边界条件
+### B. Boundary Conditions
 
-| 场景 | 预期 | 处理方式 | Task |
+| Scenario | Expected Behavior | Handling | Task |
 |-----|------|---------|:----:|
-| machine.json 不存在 | transition.sh 报错退出 | 文件存在性检查 | Task 6 |
-| gates.json 格式错误 | transition.sh 跳过 gate | python3 json.load 容错 | Task 6 |
-| 不在 git 仓库中运行 gate | gate 跳过检测 | git rev-parse 检查 | Task 4, 5 |
-| journal 目录不存在 | 自动创建 | mkdir -p | Task 6 |
-| multiple journal 文件同一天 | 追加到同一文件 | >> 追加写入 | Task 6 |
+| machine.json does not exist | transition.sh exits with an error | File-existence check | Task 6 |
+| gates.json has invalid format | transition.sh skips gates | python3 json.load fallback | Task 6 |
+| Gate runs outside a Git repository | Gate skips detection | git rev-parse check | Task 4, 5 |
+| journal directory does not exist | Create automatically | mkdir -p | Task 6 |
+| Multiple journal entries on the same day | Append to the same file | >> append | Task 6 |
 
-### C. 回滚策略
+### C. Rollback Strategy
 
-- [ ] 所有文件新增，不影响现有结构
-- [ ] 回滚方案：删除 `governance/` 目录，删除 3 个 guard/aggregate 脚本，回退 CI 变更
-- [ ] 按 Task 顺序逐个提交，单个 Task 出问题可直接 revert 对应 commit
+- [ ] All files are newly added and do not affect the existing structure.
+- [ ] Rollback plan: delete the `governance/` directory, delete the 3 guard/aggregate scripts, and revert CI changes.
+- [ ] Commit task by task in order; if one task fails, revert its commit directly.
 
-### D. 变更记录
+### D. Change History
 
-| 日期 | 变更内容 | 来源 |
+| Date | Change | Source |
 |------|---------|------|
-| 2026-05-19 | 初始版本 | TASK_DECOMPOSITION writing-plans |
+| 2026-05-19 | Initial version | TASK_DECOMPOSITION writing-plans |

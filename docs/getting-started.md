@@ -1,91 +1,150 @@
-# 快速开始（v5.0.0）
+# Getting Started (v7.0.0)
 
-> 面向 gs-hybrid-v3 当前版本的最小可用指南。
+This guide covers the minimum setup needed to inspect, validate, and use the repository.
 
-## 1. 安装
+## 1. Prerequisites
+
+- macOS or Linux
+- Bash
+- Git
+- Python 3 with PyYAML for YAML validation and gate checks
+
+Install PyYAML if it is not already available:
 
 ```bash
-git clone <repo-url>
+python3 -m pip install --user pyyaml
+```
+
+## 2. Clone and validate
+
+```bash
+git clone https://github.com/coder100001/gstack-superpowers-hybrid-skill.git
 cd gstack-superpowers-hybrid-skill
 chmod +x scripts/*.sh governance/*.sh governance/gates/*.sh governance/lib/*.sh
+./scripts/validate-project.sh
 ```
 
-## 2. 先跑校验
+Expected result:
+
+```text
+All 7 checks passed
+```
+
+Run the additional consistency checks:
 
 ```bash
+./scripts/validate-skills.sh
 ./scripts/validate-state-machine.sh
-./governance/check-gates.sh --from TASK_DECOMPOSITION --to PLAN_CONFIRM --level L2
-./scripts/resolve-skill-routes.sh --category gstack --state QA --level L3 --json
-./scripts/check-skill-routes.sh
 ./scripts/yaml2json.sh --check
+./scripts/resolve-module-refs.sh --check
+./scripts/validate-module-load.sh
 ```
 
-预期：以上命令返回 `0`。
+## 3. Understand the main files
 
-## 3. 核心概念
+| File | Purpose |
+|---|---|
+| `skills/hybrid/gs-hybrid-v3/SKILL.md` | Thin entry skill and five-phase workflow |
+| `skills/hybrid/gs-hybrid-v3/modules/` | Detailed instructions for DEFINE, PLAN, IMPLEMENT, VALIDATE, and SHIP |
+| `schema/module-registry.yaml` | Maps module IDs to module files |
+| `schema/module-load-map.yaml` | Maps phases to modules and framework files |
+| `schema/skill-routes.yaml` | Machine-readable routing rules |
+| `governance/state-machine.yaml` | Fine-grained governance state machine |
+| `governance/gates.yaml` | Gate definitions and remediation |
+| `governance/context-contract.yaml` | Runtime context keys and precedence |
+| `project-config.yml` | Project metadata and hydration paths |
 
-- 薄入口：`skills/hybrid/gs-hybrid-v3/SKILL.md`
-- 真相源：
-  - `governance/state-machine.yaml`
-  - `governance/gates.yaml`
-  - `schema/skill-routes.yaml`
-  - `governance/context-contract.yaml`
-- 脚本入口：
-  - `scripts/validate-state-machine.sh`
-  - `governance/check-gates.sh`
-  - `scripts/resolve-skill-routes.sh`
-  - `scripts/check-skill-routes.sh`
-  - `governance/lib/state-manager.sh`（workflow-state.md 统一管理器）
-- Gate 上下文优先级：`context > workflow-state（secondary） > fallback`
-- `L1` 快速通道可以把确认写进 `workflow-state/context`，不强制独立 spec/plan 文件
-- `REQ/NFR/OUT` 是需求追踪主键，`PLAN_CONFIRM` 会展示 Requirement Mapping 摘要
-- `DISCOVERY` 负责用 brainstorming 方法探索候选方向；`ARCH_REVIEW` 负责对候选方向做正式多方案对比并落 ADR 决策
-- 提交信息格式建议：`type(scope): summary`（由 `SHIP_REVIEW` 的 soft gate 提示一致性）
+The v7 skill uses five user-facing phases:
 
-## 4. 主流程
+```text
+DEFINE → PLAN → IMPLEMENT → VALIDATE → SHIP
+```
 
-`IDEA -> DISCOVERY -> REQUIREMENT_LOCK -> ARCH_REVIEW -> TASK_DECOMPOSITION -> PLAN_CONFIRM -> CONTEXT_HYDRATION -> IMPLEMENTATION -> SELF_REVIEW -> QA -> SHIP_REVIEW -> RETRO`
+The governance YAML under `governance/` retains the detailed v5.0.0 state and gate model used by validation and automation scripts. Treat the five phases as the workflow interface and the governance files as the machine-readable enforcement layer.
 
-说明：
-- 进入目标状态时会触发对应 Gate（由 YAML 定义）
-- 若 Gate 失败，`check-gates.sh` 会返回非 0，并带失败 Gate 名称
+## 4. Run a gate check
 
-## 5. 常用操作
-
-### 校验某次跃迁是否可通过
+Gate checks can run against the detailed governance states:
 
 ```bash
-./governance/check-gates.sh --from DISCOVERY --to REQUIREMENT_LOCK --level L1
+./governance/check-gates.sh \
+  --from TASK_DECOMPOSITION \
+  --to PLAN_CONFIRM \
+  --level L2
 ```
 
-### 解析实际路由
+Exit codes:
+
+- `0` — no blocking gate failed
+- `1` — a hard gate blocked the transition
+- `2` — infrastructure or script error
+
+For clean JSON output:
 
 ```bash
-./scripts/resolve-skill-routes.sh --category gstack --state QA --level L3 --json
+./governance/check-gates.sh \
+  --from TASK_DECOMPOSITION \
+  --to PLAN_CONFIRM \
+  --level L2 \
+  --json
 ```
 
-### 生成路由摘要健康报告
+A zero exit code can still include soft-gate warnings. Treat the JSON output or printed gate summary as the source of truth.
+
+## 5. Refresh generated documentation
 
 ```bash
-./scripts/check-skill-routes.sh
-# 输出到 docs/route-health.md（建议作为生成物，不手改）
+./scripts/generate-skills-reference.sh
 ```
 
-### 检查 YAML/JSON 漂移
+The generated file is `docs/skills-reference.md`. Do not edit it by hand; update the source skill definitions or `schema/skill-routes.yaml` and regenerate it.
+
+## 6. Install into an agent
 
 ```bash
-./scripts/yaml2json.sh --check
+# Codex
+./scripts/install.sh install --agent codex
+
+# Claude Code
+./scripts/install.sh install --agent claude
+
+# Trae
+./scripts/install.sh install --agent trae
 ```
 
-## 6. 排错建议
+See [INSTALL.md](../INSTALL.md) for target paths, backups, rollback, and custom directories.
 
-- `plan-confirm` 失败：先确认计划文档中有明确确认标记，或检查 `workflow-state/context` 是否写入 `plan_confirmed: true`
-- `decision-freeze` 失败：实现阶段不要改 ADR/spec，需回退决策层
-- 路由解析异常：优先检查 `schema/skill-routes.yaml` 和 `scripts/resolve-skill-routes.sh`
-- 路由摘要检查报错：检查 `SKILL.md` 摘要是否引用了不存在技能
+## 7. Common troubleshooting
 
-## 7. 参考文档
+### A gate is blocked
+
+- Confirm that the required spec, ADR, plan, or verification evidence exists.
+- For `plan-confirm`, check the plan or provide an explicit context file.
+- For `decision-freeze`, do not modify frozen ADRs or specs during implementation; return to the planning phase and re-confirm.
+
+### YAML parsing fails
+
+Install PyYAML:
+
+```bash
+python3 -m pip install --user pyyaml
+```
+
+### Module references fail
+
+```bash
+./scripts/resolve-module-refs.sh --check
+```
+
+Check `schema/module-registry.yaml` and ensure every registered module file exists under `skills/hybrid/gs-hybrid-v3/modules/`.
+
+### Route health reports drift
+
+`./scripts/check-skill-routes.sh` writes `docs/route-health.md`. A non-zero exit code means the routing summary in `SKILL.md` and the installed skill set disagree; fix the routing summary or update the anchor expectations before relying on automatic routing.
+
+## 8. Reference
 
 - [README](../README.md)
-- [架构说明](./architecture.md)
-- [主技能入口](../skills/hybrid/gs-hybrid-v3/SKILL.md)
+- [Architecture](architecture.md)
+- [Glossary](glossary.md)
+- [Main skill entry](../skills/hybrid/gs-hybrid-v3/SKILL.md)

@@ -1,31 +1,31 @@
 # ADR Index
 
-> **层**: Decision Layer · **职责**: 架构决策记录索引
-> **更新条件**: 每次架构审议产生新 ADR 时更新
+> **Layer**: Decision Layer · **Responsibility**: Architecture Decision Record Index
+> **Update Rule**: Update whenever an architecture review produces a new ADR
 
 ---
 
-## 活跃 ADR
+## Active ADRs
 
-| ADR | 标题 | 日期 | 状态 | 影响范围 |
+| ADR | Title | Date | Status | Scope |
 |:----|:-----|:-----|:-----|:---------|
-| ADR-001 | 初始三层架构设计 | 2025-11-22 | ✅ 活跃 | 全项目 |
-| ADR-002 | 拒绝单体技能架构 | 2025-11-22 | ✅ 活跃 | skills/ |
-| ADR-003 | Superpowers + GStack 混合集成 | 2025-11-22 | ✅ 活跃 | 技能体系 |
-| ADR-004 | 面向领域组织架构 | 2025-11-22 | ✅ 活跃 | 全项目目录结构 |
-| ADR-005 | 渐进式加载策略 | 2026-01-19 | ✅ 活跃 | context-layer |
-| ADR-006 | 灵活工作流路由 (L1/L2/L3) | 2026-01-19 | ✅ 活跃 | 全流程 |
-| ADR-007 | 上下文水合协议 | 2026-01-19 | ✅ 活跃 | context-layer, bridges |
-| ADR-008 | 领域边界正式定义 | 2026-05-16 | ✅ 活跃 | context-layer/specs/domain-boundaries.md |
+| ADR-001 | Initial Three-Layer Architecture Design | 2025-11-22 | ✅ Active | Entire project |
+| ADR-002 | Reject Monolithic Skill Architecture | 2025-11-22 | ✅ Active | skills/ |
+| ADR-003 | Hybrid Superpowers + GStack Integration | 2025-11-22 | ✅ Active | Skill system |
+| ADR-004 | Domain-Oriented Organization | 2025-11-22 | ✅ Active | Entire project directory structure |
+| ADR-005 | Progressive Loading Strategy | 2026-01-19 | ✅ Active | context-layer |
+| ADR-006 | Flexible Workflow Routing (L1/L2/L3) | 2026-01-19 | ✅ Active | End-to-end workflow |
+| ADR-007 | Context Hydration Protocol | 2026-01-19 | ✅ Active | context-layer, bridges |
+| ADR-008 | Formal Definition of Domain Boundaries | 2026-05-16 | ✅ Active | context-layer/specs/domain-boundaries.md |
 
 ---
 
-## ADR 存储说明
+## ADR Storage
 
-每个 ADR 的完整内容存放于 `decision-layer/adr/ADR-NNN-title.md`。此文件为索引，方便快速查找和状态追踪。
+The full content of each ADR is stored in `decision-layer/adr/ADR-NNN-title.md`. This file is an index for quick lookup and status tracking.
 
-ADR 的完整生命周期：创建 → 审议 → 批准/否决 → 实施 → 回滚（如需要）
+Full ADR lifecycle: Create → Review → Approve/Reject → Implement → Roll Back (if needed)
 
 ---
 
-**关联文件**: [architecture-review](../reviews/architecture-review.md) · [decision-to-context](../../bridges/decision-to-context.md) · [decision-freeze](../../governance/decision-freeze.md)
+**Related Files**: [architecture-review](../reviews/architecture-review.md) · [decision-to-context](../../bridges/decision-to-context.md) · [decision-freeze](../../governance/decision-freeze.md)

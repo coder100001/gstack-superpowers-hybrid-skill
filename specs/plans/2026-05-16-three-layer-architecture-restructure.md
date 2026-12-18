@@ -1,99 +1,100 @@
-# 三层架构重构方案 PLAN
+# Three-Layer Architecture Restructure Plan
 
-> **版本**: v1.0 · **日期**: 2026-05-16 · **复杂度**: L2
+> **Version**: v1.0 · **Date**: 2026-05-16 · **Complexity**: L2
 
 ---
 
-## 1. 背景与目标
+## 1. Background and goal
 
-当前 repo 结构将 Superpowers（14技能）、GStack（50+技能）、Hybrid（1技能）按**来源**组织，而非按**职责**组织。这导致：
+The current repository organizes Superpowers (14 skills), GStack (50+ skills), and Hybrid (1 skill) by **source** rather than by **responsibility**. This causes:
 
-- 决策逻辑与执行逻辑混合在同一个 skill 文件中
-- 上下文契约（specs/constraints）缺乏强制消费机制
-- 讨论完直接跳 coding，缺少 Decision Artifact → Context Layer → Execution 的正式传递链
+- Decision logic and execution logic to be mixed in the same skill file.
+- Context contracts (specs/constraints) to lack an enforcement mechanism.
+- Discussions to jump directly to coding without a formal Decision Artifact → Context Layer → Execution handoff chain.
 
-**本次重构目标**：将 repo 从"来源分类"重构成"职责分层"架构：
+**Goal of this refactor**: move the repository from source-based classification to responsibility-based layering:
 
+```text
+Old: skills/superpowers/xxx + skills/gstack/xxx → by source
+New: decision-layer/ + context-layer/ + execution-layer/ → by responsibility
 ```
-旧：skills/superpowers/xxx  +  skills/gstack/xxx  →  按来源
-新：decision-layer/         +  context-layer/     +  execution-layer/  →  按职责
-```
 
 ---
 
-## 2. 旧技能 → 新三层映射表
+## 2. Old skill → new layer mapping
 
-| 三层职责 | 职责说明 | 映射的旧技能 | 新增组件 |
-|:---------|:---------|:------------|:---------|
-| **Decision Layer** | 多角色审议、方案决策、tradeoff 分析 | `plan-ceo-review`, `plan-eng-review`, `plan-design-review`, `plan-devex-review`, `cso`, `office-hours`, `design-shotgun` | 4 个审议协议（architecture/product/risk/tradeoff） |
-| **Context Layer** | 上下文持久化、Spec 契约、边界强制 | `context-restore`, `context-save`, `learn`, `document-generate`, `document-release` | 4 个契约 spec + 1 个 hydration 协议 |
-| **Execution Layer** | 受约束执行、测试、验证 | `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `qa`, `systematic-debugging` | 4 个执行规则文件 |
-| **Bridges** | 层间传递与转换 | 无（新增职责） | `decision-to-context`, `context-to-execution` |
-| **Governance** | 跨层规则强制 | `freeze`, `guard`, `careful` | `decision-freeze` |
-
----
-
-## 3. 文件创建清单
-
-### 优先级 P0（用户指定 — 必须首批落地）
-
-| 序号 | 文件路径 | 职责 |
-|:----|:---------|:-----|
-| P0-1 | `decision-layer/reviews/architecture-review.md` | 多角色架构审议协议 |
-| P0-2 | `context-layer/specs/project-spec.md` | 项目约束运行时契约 |
-| P0-3 | `bridges/context-hydration.md` | 上下文灌入协议（hydration） |
-
-### 优先级 P1（推荐第二轮落地）
-
-| 序号 | 文件路径 | 职责 |
-|:----|:---------|:-----|
-| P1-1 | `decision-layer/reviews/product-review.md` | 产品视角审议 |
-| P1-2 | `decision-layer/reviews/risk-review.md` | 风险视角审议 |
-| P1-3 | `decision-layer/reviews/tradeoff-review.md` | 方案权衡审议 |
-| P1-4 | `context-layer/specs/architecture-spec.md` | 架构约束契约 |
-| P1-5 | `context-layer/specs/constraints-spec.md` | 约束清单契约 |
-| P1-6 | `context-layer/specs/domain-boundaries.md` | 领域边界契约 |
-| P1-7 | `bridges/context-hydration.md` | 上下文加载协议 |
-| P1-8 | `execution-layer/implementation.md` | 受约束执行规则 |
-| P1-9 | `execution-layer/testing.md` | 测试执行规则 |
-| P1-10 | `execution-layer/review.md` | 执行层审查规则 |
-| P1-11 | `execution-layer/validation.md` | 执行层验证规则 |
-| P1-12 | `bridges/decision-to-context.md` | 决策→上下文转换协议 |
-| P1-13 | `governance/decision-freeze.md` | 决策冻结规则 |
-
-### 优先级 P2（存量改造）
-
-| 序号 | 文件路径 | 变更内容 |
-|:----|:---------|:---------|
-| P2-1 | `skils/hybrid/gs-hybrid-v3/SKILL.md` | 添加三层路由表、映射旧技能到新层 |
-| P2-2 | `README.md` | 更新核心理念为三层架构 |
+| Layer | Responsibility | Mapped old skills | New components |
+|---|---|---|---|
+| **Decision Layer** | Multi-role review, option decisions, trade-off analysis | `plan-ceo-review`, `plan-eng-review`, `plan-design-review`, `plan-devex-review`, `cso`, `office-hours`, `design-shotgun` | 4 review protocols (architecture/product/risk/tradeoff) |
+| **Context Layer** | Context persistence, spec contracts, boundary enforcement | `context-restore`, `context-save`, `learn`, `document-generate`, `document-release` | 4 contract specs + 1 hydration protocol |
+| **Execution Layer** | Constrained execution, testing, verification | `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `qa`, `systematic-debugging` | 4 execution-rule files |
+| **Bridges** | Inter-layer transfer and transformation | None (new responsibility) | `decision-to-context`, `context-to-execution` |
+| **Governance** | Cross-layer rule enforcement | `freeze`, `guard`, `careful` | `decision-freeze` |
 
 ---
 
-## 4. 边界条件与风险评估
+## 3. File creation list
 
-| 风险 | 概率 | 缓解措施 |
-|:----|:----|:---------|
-| 新目录与旧 skill 目录产生歧义（AI 不知道该读哪个） | 中 | 在 SKILL.md 路由表中明确标注 old→new 映射 |
-| 用户认为旧 skill 文件应直接删除 | 低 | 保持向后兼容，旧文件不删除，只标记为"deprecated" |
-| 新文件内容与旧 skill 重复 | 中 | P0 文件聚焦"协议层"而非"prompt"，避免职责重叠 |
-| 用户分批确认导致半成品状态 | 高 | P0 三个文件独立可交付，不依赖 P1 |
+### Priority P0 (user-specified — must ship in the first batch)
+
+| # | File path | Responsibility |
+|---|---|---|
+| P0-1 | `decision-layer/reviews/architecture-review.md` | Multi-role architecture review protocol |
+| P0-2 | `context-layer/specs/project-spec.md` | Runtime project-constraint contract |
+| P0-3 | `bridges/context-hydration.md` | Context hydration protocol |
+
+### Priority P1 (recommended second batch)
+
+| # | File path | Responsibility |
+|---|---|---|
+| P1-1 | `decision-layer/reviews/product-review.md` | Product-perspective review |
+| P1-2 | `decision-layer/reviews/risk-review.md` | Risk-perspective review |
+| P1-3 | `decision-layer/reviews/tradeoff-review.md` | Trade-off review |
+| P1-4 | `context-layer/specs/architecture-spec.md` | Architecture-constraint contract |
+| P1-5 | `context-layer/specs/constraints-spec.md` | Constraint-list contract |
+| P1-6 | `context-layer/specs/domain-boundaries.md` | Domain-boundary contract |
+| P1-7 | `bridges/context-hydration.md` | Context-loading protocol |
+| P1-8 | `execution-layer/implementation.md` | Constrained-execution rules |
+| P1-9 | `execution-layer/testing.md` | Testing rules |
+| P1-10 | `execution-layer/review.md` | Execution-layer review rules |
+| P1-11 | `execution-layer/validation.md` | Execution-layer validation rules |
+| P1-12 | `bridges/decision-to-context.md` | Decision-to-context conversion protocol |
+| P1-13 | `governance/decision-freeze.md` | Decision-freeze rules |
+
+### Priority P2 (existing-asset changes)
+
+| # | File path | Change |
+|---|---|---|
+| P2-1 | `skills/hybrid/gs-hybrid-v3/SKILL.md` | Add the three-layer routing table and map old skills to the new layers |
+| P2-2 | `README.md` | Update the core concept to the three-layer architecture |
 
 ---
 
-## 5. 回滚方案
+## 4. Boundary conditions and risk assessment
 
-如果三层结构造成混乱，回滚步骤：
-1. 删除新增的 `decision-layer/`、`context-layer/`、`execution-layer/`、`bridges/`、`governance/` 目录
-2. 回滚 SKILL.md 的路由表到 v3.7 版本
-3. 回滚 README.md 到原版本
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| New directories conflict with old skill directories, leaving the AI unsure what to read | Medium | Make the old-to-new mapping explicit in the `SKILL.md` routing table |
+| Users expect old skill files to be deleted | Low | Keep backward compatibility; do not delete old files, only mark them deprecated |
+| New files duplicate content from old skills | Medium | Keep P0 files focused on the protocol layer rather than prompts, avoiding overlapping responsibilities |
+| Batch confirmation produces partial work | High | Make the three P0 files independently deliverable without depending on P1 |
 
 ---
 
-## 6. 本文档涉及的完整文件清单
+## 5. Rollback plan
 
-```
-可能会创建的文件：
+If the three-layer structure causes confusion, roll back as follows:
+
+1. Delete the newly added `decision-layer/`, `context-layer/`, `execution-layer/`, `bridges/`, and `governance/` directories.
+2. Restore the `SKILL.md` routing table to the v3.7 version.
+3. Restore `README.md` to the previous version.
+
+---
+
+## 6. Complete file list for this document
+
+```text
+Files that may be created:
 decision-layer/
   reviews/
     architecture-review.md   (P0-1)
@@ -118,7 +119,7 @@ execution-layer/
 
 bridges/
   decision-to-context.md     (P1-12)
-  context-hydration.md    (P0-3)
+  context-hydration.md       (P0-3)
 
 governance/
   decision-freeze.md         (P1-13)
@@ -126,9 +127,9 @@ governance/
 
 ---
 
-## 7. 验收标准
+## 7. Acceptance criteria
 
-- [ ] P0 三个文件创建完成且内容独立可交付
-- [ ] 每个文件聚焦"职责系统"而非"prompt"
-- [ ] 旧 skill 目录不受影响（向后兼容）
-- [ ] P0 文件可直接挂载到 gs-hybrid-v3 路由表中
+- [ ] The three P0 files are created and independently deliverable.
+- [ ] Each file focuses on a responsibility system rather than a prompt.
+- [ ] Old skill directories are unaffected (backward compatible).
+- [ ] P0 files can be mounted directly into the `gs-hybrid-v3` routing table.

@@ -1,254 +1,257 @@
 # Decision Freeze Protocol
 
-> **层**: Governance · **职责**: 跨层决策冻结强制执行
-> **覆盖范围**: 所有 Execution Layer 活动
-> **违反后果**: 立即暂停实现，退回 Decision Layer
+> **Layer**: Governance · **Responsibility**: Enforce cross-layer decision freeze
+> **Scope**: All Execution Layer activities
+> **Consequence of Violation**: Pause implementation immediately and return to the Decision Layer
 
 ---
 
-## 1. 冻结范围
+## 1. Frozen Scope
 
-一旦工作流进入 **IMPLEMENTATION** 状态，以下内容被冻结：
+Once the workflow enters the **IMPLEMENTATION** state, the following are frozen:
 
-| 冻结项 | 冻结内容 | 违反示例 |
+| Frozen Item | Frozen Content | Violation Example |
 |:-------|:---------|:---------|
-| **架构决策** | 模块划分、依赖方向、技术选型 | 实现时发现"这个模块放这里不合理"自行移动 |
-| **需求范围** | 功能清单、非功能需求、边界条件 | 实现时觉得"这个功能顺便加了吧" |
-| **API 契约** | 接口签名、数据格式、版本化策略 | 实现时修改 API 参数以"方便前端" |
-| **领域边界** | 各域职责、隔离规则、跨域通信 | 实现时从 A 域直接访问 B 域的数据库 |
+| **Architecture Decisions** | Module decomposition, dependency direction, technology selection | During implementation, discovering that "this module doesn't belong here" and moving it yourself |
+| **Requirements Scope** | Feature list, non-functional requirements, boundary conditions | During implementation, thinking "let's just add this feature while we're at it" |
+| **API Contracts** | Interface signatures, data formats, versioning strategy | During implementation, modifying API parameters for "frontend convenience" |
+| **Domain Boundaries** | Responsibilities of each domain, isolation rules, cross-domain communication | During implementation, directly accessing Domain B's database from Domain A |
 
 ---
 
-## 2. 冻结生命周期
+## 2. Freeze Lifecycle
 
 ```
 Decision  ──→  Context  ──→  Execution
 Layer          Layer          Layer
 │                              │
 │  ┌───────────────────────────┤
-│  │  冻结开始                  │
-│  │  (进入 IMPLEMENTATION)     │
-│  │                           │
-│  │  冻结生效                  │
-│  │  以下不可更改：             │
-│  │  · 架构决策                │
-│  │  · 需求范围                │
-│  │  · API 契约                │
-│  │  · 领域边界                │
-│  │                           │
-│  │  冻结解除                  │
-│  │  (进入 SHIP_REVIEW)        │
+│  │  Freeze begins             │
+│  │  (entering IMPLEMENTATION) │
+│  │                            │
+│  │  Freeze in effect          │
+│  │  The following are         │
+│  │  immutable:                │
+│  │  · Architecture decisions  │
+│  │  · Requirements scope      │
+│  │  · API contracts           │
+│  │  · Domain boundaries       │
+│  │                            │
+│  │  Freeze lifted             │
+│  │  (entering SHIP_REVIEW)    │
 └──┘                           └──
 ```
 
-### 冻结起止
+### Freeze Start and End
 
-- **开始**: 进入 IMPLEMENTATION 状态时
-- **结束**: 进入 SHIP_REVIEW 状态时（交付物定稿）
+- **Start**: When entering the IMPLEMENTATION state
+- **End**: When entering the SHIP_REVIEW state (deliverables are finalized)
 
-冻结期间，所有实现必须严格遵循已冻结的上下文契约。
-
----
-
-## 3. 变更流程
-
-如果在冻结期间需要修改冻结项，必须走以下正式流程：
-
-```
-发现需要变更
-    │
-    ▼
-[1] 记录变更请求
-    ├─ 变更项: [架构决策 / 需求范围 / API 契约 / 领域边界]
-    ├─ 当前状态: [冻结项的当前内容]
-    ├─ 期望变更: [希望改成什么]
-    └─ 变更理由: [为什么需要改]
-    │
-    ▼
-[2] 暂停实现
-    ├─ 标记所有受影响文件为 "pending-review"
-    └─ 记录当前实现进度
-    │
-    ▼
-[3] 退回 Decision Layer
-    ├─ 使用 architecture-review 协议重新审议
-    ├─ 变更范围超过原始需求 → 重新触发 DISCOVERY
-    ├─ 仅架构微调 → 触发增量审议（2-3 个维度）
-    └─ 审议必须包含变更影响评估
-    │
-    ▼
-[4] 更新 Context Layer
-    ├─ 更新对应的 spec 文件
-    ├─ 新增 ADR 记录变更
-    └─ 标记已影响的实现文件
-    │
-    ▼
-[5] 重新注水
-    ├─ 加载更新后的上下文契约
-    ├─ 确认变更影响范围
-    └─ 评估已有实现是否需要重做
-    │
-    ▼
-[6] 恢复实现
-    └─ 从变更影响点继续
-```
-
-### 禁止的变更路径
-
-```
-❌ "我先改再告诉你"
-    → 违反决策冻结条例
-
-❌ "这个改动很小，不需要走流程"
-    → 无大小例外，所有对冻结项的变更必须走正式流程
-
-❌ "用户口头同意了"
-    → 必须有书面 ADR 记录
-```
+During the freeze, all implementation must strictly follow the frozen context contracts.
 
 ---
 
-## 4. 变更评估矩阵
+## 3. Change Process
 
-| 变更类型 | 严重程度 | 需要重审维度 | 耗时预估 |
+If a frozen item needs to be modified during the freeze, the following formal process must be followed:
+
+```
+Change needed
+    │
+    ▼
+[1] Record the change request
+    ├─ Change item: [Architecture decision / Requirements scope / API contract / Domain boundary]
+    ├─ Current state: [current content of the frozen item]
+    ├─ Desired change: [what it should be changed to]
+    └─ Change rationale: [why the change is needed]
+    │
+    ▼
+[2] Pause implementation
+    ├─ Mark all affected files as "pending-review"
+    └─ Record current implementation progress
+    │
+    ▼
+[3] Return to Decision Layer
+    ├─ Re-deliberate using the architecture-review protocol
+    ├─ Change exceeds original requirements → re-trigger DISCOVERY
+    ├─ Architecture tweak only → trigger incremental deliberation (2-3 dimensions)
+    └─ Deliberation must include a change impact assessment
+    │
+    ▼
+[4] Update Context Layer
+    ├─ Update the corresponding spec files
+    ├─ Add an ADR recording the change
+    └─ Mark affected implementation files
+    │
+    ▼
+[5] Re-run context hydration
+    ├─ Load the updated context contracts
+    ├─ Confirm the scope of impact
+    └─ Assess whether existing implementation needs to be redone
+    │
+    ▼
+[6] Resume implementation
+    └─ Continue from the point affected by the change
+```
+
+### Prohibited Change Paths
+
+```
+❌ "I'll make the change first and tell you later"
+    → Violates the decision freeze policy
+
+❌ "This change is small, so it doesn't need to go through the process"
+    → There is no size exception; all changes to frozen items must go through the formal process
+
+❌ "The user verbally agreed"
+    → A written ADR record is required
+```
+
+---
+
+## 4. Change Assessment Matrix
+
+| Change Type | Severity | Dimensions Requiring Re-Review | Estimated Time |
 |:---------|:---------|:------------|:---------|
-| API 参数增减 | Minor | Architect + Product | < 30min |
-| 模块内部重构 | Minor | Architect | < 30min |
-| 依赖方向修改 | Major | 全 5 维度 | 1-2h |
-| 引入新外部依赖 | Major | Architect + Security + Operations | 1h |
-| 需求范围扩大 | Critical | Product + Architect + 回 DISCOVERY | 2-4h |
-| 领域边界重划 | Critical | 全 5 维度 + 回 DISCOVERY | 4h+ |
+| API parameter additions/removals | Minor | Architect + Product | < 30min |
+| Internal module refactoring | Minor | Architect | < 30min |
+| Dependency direction modification | Major | All 5 dimensions | 1-2h |
+| Introducing a new external dependency | Major | Architect + Security + Operations | 1h |
+| Requirements scope expansion | Critical | Product + Architect + return to DISCOVERY | 2-4h |
+| Domain boundary redefinition | Critical | All 5 dimensions + return to DISCOVERY | 4h+ |
 
 ---
 
-## 5. 违规处理
+## 5. Violation Handling
 
-发现冻结违规时的处理流程：
+Process for handling a detected freeze violation:
 
 ```
-1. 立即标记违规
-   ├─ 文件: [违规文件路径]
-   ├─ 冻结项: [被修改的冻结项]
-   ├─ 修改内容: [实际做出的修改]
-   └─ 修改人: [AI / Human]
+1. Mark the violation immediately
+   ├─ File: [violating file path]
+   ├─ Frozen item: [modified frozen item]
+   ├─ Change: [actual change made]
+   └─ Changed by: [AI / Human]
 
-2. 回滚违规修改
-   ├─ 使用 git revert 回滚违规提交
-   ├─ 或手动还原修改内容
-   └─ 标记文件状态为 "rollback-complete"
+2. Roll back the violating change
+   ├─ Use git revert to revert the violating commit
+   ├─ Or manually restore the modified content
+   └─ Mark the file status as "rollback-complete"
 
-3. 记录违规
-   ├─ 违规类型: [流程违规 / 内容违规]
-   ├─ 严重程度: [Warning / Violation / Critical]
-   └─ 改进措施: [如何防止再次发生]
+3. Record the violation
+   ├─ Violation type: [process violation / content violation]
+   ├─ Severity: [Warning / Violation / Critical]
+   └─ Corrective action: [how to prevent recurrence]
 
-4. 触发变更流程（如果确实需要该修改）
-   └─ 按照第 3 节的变更流程正式执行
+4. Trigger the change process (if the change is truly necessary)
+   └─ Follow the change process in Section 3 formally
 ```
 
 ---
 
-## 6. 例外条款
+## 6. Exceptions
 
-以下变更不需要经过决策冻结变更流程：
+The following changes do not require the decision freeze change process:
 
-| 例外类型 | 说明 | 限制 |
+| Exception Type | Description | Limits |
 |:---------|:-----|:-----|
-| 拼写/注释修正 | 不影响行为的文本错误 | 不超过 3 处 |
-| 重命名局部变量 | 仅限函数级作用域 | 不改变公共 API |
-| 测试用例补充 | 不修改被测代码的行为 | 禁止修改测试框架配置 |
-| 日志级别调整 | 不改变日志内容和格式 | 仅 info/debug 级别 |
+| Spelling/comment corrections | Text errors that do not affect behavior | No more than 3 occurrences |
+| Local variable renaming | Function scope only | Does not change public API |
+| Adding test cases | Does not change the behavior of the code under test | Modifying test framework configuration is prohibited |
+| Log level adjustments | Does not change log content or format | info/debug levels only |
 
-所有例外必须在 commit message 中标注 `[freeze-exception]`。
+All exceptions must be marked with `[freeze-exception]` in the commit message.
 
 ---
 
-## 7. 触发条件（执行层反馈）
+## 7. Trigger Conditions (Execution Layer Feedback)
 
-执行层在以下情况下必须暂停实现并走变更流程：
+The Execution Layer must pause implementation and follow the change process in the following situations:
 
-| 触发场景 | 示例 | 严重程度 |
+| Trigger Scenario | Example | Severity |
 |:---------|:-----|:---------|
-| 架构决策不可行 | ADR 选型的技术方案在实际实现中有未预见的障碍 | Major |
-| 约束与实现冲突 | project-spec 规则导致合法需求无法实现 | Major |
-| 发现遗漏约束 | 实现过程中发现需要但尚未定义的约束规则 | Minor |
-| 领域边界模糊 | 两个域的职责划分在实现中出现灰色地带 | Major |
-| 需求范围偏差 | 实现时发现用户实际需求与文档记录不一致 | Critical |
-| 性能/安全违规 | 实现后发现某方案有性能或安全隐患 | Major |
+| Architecture decision infeasible | The technical approach selected by the ADR encounters unforeseen obstacles in actual implementation | Major |
+| Constraint conflicts with implementation | A project-spec rule prevents a legitimate requirement from being implemented | Major |
+| Missing constraint discovered | During implementation, a required but undefined constraint rule is discovered | Minor |
+| Domain boundary ambiguous | The division of responsibilities between two domains becomes a gray area during implementation | Major |
+| Requirements scope deviation | During implementation, the user's actual needs are found to be inconsistent with the documented record | Critical |
+| Performance/security violation | After implementation, a chosen approach is found to have performance or security risks | Major |
 
 ---
 
-## 8. 变更请求模板
+## 8. Change Request Template
 
-实现受阻时，必须使用以下模板创建变更请求：
+When implementation is blocked, a change request must be created using the following template:
 
 ```
-## Execution Feedback - [日期]
+## Execution Feedback - [Date]
 
-### 触发场景
-[描述实现中遇到了什么具体问题]
+### Trigger Scenario
+[Describe the specific problem encountered during implementation]
 
-### 当前决策/约束
-[引用具体的 ADR / spec 条款]
+### Current Decision/Constraint
+[Cite the specific ADR / spec clause]
 
-### 建议变更
-[建议如何修改决策或约束]
+### Proposed Change
+[Propose how the decision or constraint should be changed]
 
-### 变更理由
-1. [理由 1: 具体的技术障碍]
-2. [理由 2: 与实际的假设冲突]
+### Rationale
+1. [Reason 1: specific technical obstacle]
+2. [Reason 2: conflict with actual assumptions]
 
-### 影响评估
-- 已完成代码量: [文件/行数]
-- 需重做代码量: [预估]
-- 影响范围: [模块/文件列表]
-- 建议方案: [重做 / 适配 / 仅向后修复]
+### Impact Assessment
+- Completed code volume: [files/lines]
+- Code volume requiring rework: [estimate]
+- Impact scope: [list of modules/files]
+- Recommended approach: [redo / adapt / forward-fix only]
 
-### 严重程度
+### Severity
 [Minor / Major / Critical]
 ```
 
 ---
 
-## 9. 审批路径
+## 9. Approval Path
 
-变更请求提交后，按严重程度走不同审批路径：
+After a change request is submitted, different approval paths apply based on severity:
 
-### 审批人
+### Approvers
 
-| 严重程度 | 审批人 | 审批时限 | 超时处理 |
+| Severity | Approver | Approval Deadline | Timeout Handling |
 |:---------|:-------|:---------|:---------|
-| Minor | 架构师（单点） | 4h | 自动升级为 Major |
-| Major | 架构师 + 产品负责人 | 8h | 自动升级为 Critical |
-| Critical | 全 Decision Layer 审议 | 24h | 暂停实现，等待用户决策 |
+| Minor | Architect (single approver) | 4h | Automatically escalate to Major |
+| Major | Architect + Product Owner | 8h | Automatically escalate to Critical |
+| Critical | Full Decision Layer deliberation | 24h | Pause implementation and wait for the user's decision |
 
-### 审批流程
+### Approval Process
 
 ```
-变更请求提交
+Change request submitted
     │
     ▼
-[1] 严重程度判定（按 §7 触发场景）
+[1] Determine severity (according to §7 trigger scenarios)
     │
-    ├─ Minor → 架构师单点审批
-    │          ├─ 批准 → 更新 Context Layer → 重新注水 → 恢复实现
-    │          └─ 驳回 → 记录驳回理由 → 原方案继续或用户介入
+    ├─ Minor → Architect-only approval
+    │          ├─ Approved → update Context Layer → re-run context hydration → resume implementation
+    │          └─ Rejected → record rejection reason → continue with the original approach or involve the user
     │
-    ├─ Major → 架构师 + 产品负责人联合审批
-    │          ├─ 批准 → 增量审议（2-3 维度）→ 更新 Context Layer → 重新注水
-    │          └─ 驳回 → 记录驳回理由 → 原方案继续或用户介入
+    ├─ Major → Joint approval by Architect + Product Owner
+    │          ├─ Approved → incremental deliberation (2-3 dimensions) → update Context Layer → re-run context hydration
+    │          └─ Rejected → record rejection reason → continue with the original approach or involve the user
     │
-    └─ Critical → 全 Decision Layer 审议
-                 ├─ 批准 → 完整审议（5 维度）→ 更新 Context Layer → 完整注水
-                 └─ 驳回 → 记录驳回理由 → 用户决策（接受原方案 / 调整需求）
+    └─ Critical → Full Decision Layer deliberation
+                 ├─ Approved → full deliberation (5 dimensions) → update Context Layer → full context hydration
+                 └─ Rejected → record rejection reason → user decision (accept the original approach / adjust requirements)
 ```
 
-### 自动升级规则
+### Automatic Escalation Rules
 
-- Minor 超过 4h 未审批 → 自动升级为 Major，通知产品负责人
-- Major 超过 8h 未审批 → 自动升级为 Critical，触发全 Decision Layer 审议
-- Critical 超过 24h 未审批 → 暂停实现，等待用户明确决策
+- If Minor is not approved within 4h → automatically escalate to Major and notify the Product Owner
+- If Major is not approved within 8h → automatically escalate to Critical and trigger full Decision Layer deliberation
+- If Critical is not approved within 24h → pause implementation and wait for an explicit user decision
 
 ---
 
-**关联文件**: [architecture-review](../decision-layer/reviews/architecture-review.md) · [context-hydration](../bridges/context-hydration.md) · [ADR-001](../decision-layer/adr/ADR-001-initial-architecture-framework.md)
+## Related Files
+
+[architecture-review](../decision-layer/reviews/architecture-review.md) · [context-hydration](../bridges/context-hydration.md) · [ADR-001](../decision-layer/adr/ADR-001-initial-architecture-framework.md)

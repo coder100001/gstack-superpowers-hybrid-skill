@@ -90,7 +90,7 @@ check_refs() {
         local res; res="$(resolve_path "$d" "$path")"
         total=$((total + 1))
         check_exists "$res" "$dir/$b -> $path" || e=$((e + 1))
-      done < <(grep -oE '\([^)]+\.md\)' "$file" | tr -d '()')
+      done < <(grep -oE '\([A-Za-z0-9_./*:@-]+\.md\)' "$file" | tr -d '()')
     done
   done
 
@@ -100,7 +100,7 @@ check_refs() {
   return $e
 }
 
-# ── Check 3: "关联文件" references ────────────────────
+# ── Check 3: "Related Files" references ──────────────
 
 check_linked() {
   echo "=== [3/7] linked file references ==="
@@ -116,8 +116,8 @@ check_linked() {
           total=$((total + 1))
           local rel; rel="$(echo "$file" | sed "s|$PROJECT_ROOT/||")"
           check_exists "$res" "$rel -> $path" || e=$((e + 1))
-        done < <(echo "$line" | grep -oE '\([^)]+\.md\)' | tr -d '()')
-      done < <(grep -H "关联文件" "$file" 2>/dev/null || true)
+        done < <(echo "$line" | grep -oE '\([A-Za-z0-9_./*:@-]+\.md\)' | tr -d '()')
+      done < <(grep -H -iE "关联文件|Related[[:space:]]+Files" "$file" 2>/dev/null || true)
     done < <(find "$PROJECT_ROOT/$link_dir" -name "*.md" -type f -print0 2>/dev/null || true)
   done
 

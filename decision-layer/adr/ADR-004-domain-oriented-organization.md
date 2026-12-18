@@ -1,27 +1,27 @@
-# ADR-004: 面向领域组织架构
+# ADR-004: Domain-Oriented Organization
 
-- **状态**: ✅ 活跃
-- **日期**: 2025-11-22
-- **影响范围**: 全项目目录结构
+- **Status**: ✅ Active
+- **Date**: 2025-11-22
+- **Scope**: Entire project directory structure
 
-## 背景
+## Context
 
-随着技能模块和工具脚本数量增长（GStack 工具已达 61 个），平铺式目录结构导致模块查找困难、职责边界模糊、依赖关系混乱，新人上手成本高。
+As the number of skill modules and tool scripts grew (GStack had reached 61 tools), a flat directory structure made modules difficult to locate, blurred responsibility boundaries, tangled dependencies, and increased onboarding costs for new contributors.
 
-## 决策
+## Decision
 
-按**功能域（Domain-oriented）**组织模块，划分为五个领域：
+Organize modules by **functional domain (domain-oriented)**, divided into five domains:
 
-- **Context Domain**: 上下文契约（只读，无业务逻辑）
-- **Orchestration Domain**: 流程编排（复杂度评估/阶段调度/技能路由）
-- **Execution Domain**: 代码实现/测试执行/文档生成
-- **Skills Domain**: Superpowers/GStack/Hybrid/Custom 技能集
-- **Tools Domain**: 底层工具脚本
+- **Context Domain**: Context contracts (read-only, no business logic)
+- **Orchestration Domain**: Workflow orchestration (complexity assessment / stage scheduling / skill routing)
+- **Execution Domain**: Code implementation / test execution / documentation generation
+- **Skills Domain**: Superpowers/GStack/Hybrid/Custom skill sets
+- **Tools Domain**: Low-level tool scripts
 
-## 后果
+## Consequences
 
-- **正面**: 目录结构直观，模块职责一目了然
-- **正面**: 依赖方向单向（外层依赖内层），杜绝循环依赖
-- **正面**: 新模块可快速定位所属领域
-- **负面**: 跨域通信需要定义明确的接口契约
-- **负面**: 某些模块可能跨越多个领域边界
+- **Positive**: The directory structure is intuitive, and module responsibilities are clear at a glance
+- **Positive**: Dependencies flow in one direction (outer layers depend on inner layers), eliminating circular dependencies
+- **Positive**: New modules can quickly be placed in their proper domain
+- **Negative**: Cross-domain communication requires explicit interface contracts
+- **Negative**: Some modules may span multiple domain boundaries

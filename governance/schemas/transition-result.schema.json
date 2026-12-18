@@ -2,64 +2,64 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "transition-result.schema.json",
   "title": "State Transition Result",
-  "description": "状态转换结果的标准输出格式",
+  "description": "Standard output format for state transition results",
   "type": "object",
   "required": ["status", "from", "to", "timestamp"],
   "properties": {
     "status": {
       "type": "string",
       "enum": ["success", "blocked", "invalid", "error"],
-      "description": "转换状态: success=成功, blocked=被Gate阻断, invalid=非法转换, error=错误"
+      "description": "Transition status: success, blocked by a gate, invalid transition, or error"
     },
     "from": {
       "type": "string",
-      "description": "起始状态"
+      "description": "Source state"
     },
     "to": {
       "type": "string",
-      "description": "目标状态"
+      "description": "Target state"
     },
     "level": {
       "type": "string",
       "enum": ["L0", "L1", "L2", "L3"],
-      "description": "复杂度级别"
+      "description": "Complexity level"
     },
     "reason": {
       "type": "string",
-      "description": "转换原因"
+      "description": "Transition reason"
     },
     "gate_result": {
       "$ref": "gate-result.schema.json",
-      "description": "Gate 检查结果（如果有）"
+      "description": "Gate check result, if any"
     },
     "journal_path": {
       "type": "string",
-      "description": "审计日志路径"
+      "description": "Audit log path"
     },
     "state_file": {
       "type": "string",
-      "description": "状态持久化文件路径"
+      "description": "State persistence file path"
     },
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "转换时间戳 (ISO 8601)"
+      "description": "Transition timestamp (ISO 8601)"
     },
     "error": {
       "type": "object",
-      "description": "错误详情（如果失败）",
+      "description": "Error details when the transition fails",
       "properties": {
         "code": {
           "type": "string",
-          "description": "错误码"
+          "description": "Error code"
         },
         "message": {
           "type": "string",
-          "description": "错误消息"
+          "description": "Error message"
         },
         "details": {
           "type": "string",
-          "description": "错误详情"
+          "description": "Error details"
         }
       }
     }

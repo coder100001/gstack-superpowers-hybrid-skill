@@ -6,37 +6,37 @@
     "description": "Gate definitions for AI Engineering Governance System.\nEach gate defines a hard blocking condition that must be satisfied\nbefore transitioning to the target state.\n",
     "canonical_source": "governance/gates.yaml",
     "backup_source": "governance/gates.json",
-    "generated_at": "2026-07-26T14:32:01Z",
+    "generated_at": "2026-12-18T07:40:45Z",
     "generated_from": "/Users/liunian/Desktop/dnmp/gstack-superpowers-hybrid-skill/governance/gates.yaml"
   },
   "gates": {
     "requirement-lock": {
       "id": "G001",
       "name": "requirement-lock",
-      "description": "用户是否明确确认了需求清单；L1 可使用 workflow-state/context 的对话确认记录",
+      "description": "Whether the user explicitly confirmed the requirements list; L1 may use a conversational confirmation record in workflow-state/context",
       "script": "governance/gates/requirement-lock.sh",
       "applies_to": [
         "REQUIREMENT_LOCK"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "REQUIREMENT_LOCK 未通过：用户未确认需求",
+      "fail_message": "REQUIREMENT_LOCK failed: the user has not confirmed requirements",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "运行 /brainstorm 生成需求文档",
-        "确认需求后运行 /plan",
-        "L1 快速通道可写入 requirements_confirmed: true 与 approval_mode: conversation",
-        "或手动创建 spec 文件并添加 ## Approval 章节"
+        "Run /brainstorm to generate the requirements document",
+        "Run /plan after confirming requirements",
+        "The L1 fast path may record requirements_confirmed: true and approval_mode: conversation",
+        "Or create a spec file manually and add an ## Approval section"
       ]
     },
     "requirement-structure": {
       "id": "G009",
       "name": "requirement-structure",
-      "description": "需求文档是否包含问题定义/问题证据/范围/非目标/验收标准/Risk Tags",
+      "description": "Whether the requirements document includes problem definition, problem evidence, scope, non-goals, acceptance criteria, and Risk Tags",
       "script": "governance/gates/requirement-structure.sh",
       "applies_to": [
         "REQUIREMENT_LOCK"
@@ -48,64 +48,64 @@
         "L3": "hard"
       },
       "l1_exempt": true,
-      "fail_message": "REQUIREMENT_LOCK 质量告警：需求结构不完整，建议补充后继续",
+      "fail_message": "REQUIREMENT_LOCK quality warning: the requirements structure is incomplete; add the missing sections before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "补齐需求文档结构：问题定义、问题证据、范围、非目标、验收标准、Risk Tags",
-        "确保各章节有明确可执行内容"
+        "Complete the requirements structure: problem definition, problem evidence, scope, non-goals, acceptance criteria, and Risk Tags",
+        "Ensure each section contains clear, actionable content"
       ]
     },
     "measurable-acceptance": {
       "id": "G012",
       "name": "measurable-acceptance",
-      "description": "验收标准是否具备可测性（可观测指标或阈值）",
+      "description": "Whether acceptance criteria are measurable (observable metrics or thresholds)",
       "script": "governance/gates/measurable-acceptance.sh",
       "applies_to": [
         "REQUIREMENT_LOCK"
       ],
       "severity": "soft",
       "l1_exempt": true,
-      "fail_message": "REQUIREMENT_LOCK 质量告警：验收项不可测，建议补充可观测指标后继续",
+      "fail_message": "REQUIREMENT_LOCK quality warning: acceptance criteria are not measurable; add observable metrics before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "将验收项改写为可测标准（阈值、时延、成功率、错误率等）",
-        "避免'体验更好'等不可观测描述"
+        "Rewrite acceptance criteria as measurable standards (thresholds, latency, success rate, error rate, etc.)",
+        "Avoid unobservable descriptions such as 'better experience'"
       ]
     },
     "arch-review-lock": {
       "id": "G002",
       "name": "arch-review-lock",
-      "description": "L2+ 任务是否有 ADR 记录且包含决策状态",
+      "description": "Whether L2+ tasks have an ADR containing a decision status",
       "script": "governance/gates/arch-review-lock.sh",
       "applies_to": [
         "ARCH_REVIEW"
       ],
       "severity": "hard",
       "l1_exempt": true,
-      "fail_message": "ARCH_REVIEW 未通过：缺少 ADR 或 ADR 未包含决策状态",
+      "fail_message": "ARCH_REVIEW failed: an ADR is missing or does not include a decision status",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "创建 ADR 文件: decision-layer/adr/ADR-NNN-title.md",
-        "确保 ADR 包含 Status、Context、Decision 章节",
-        "L1 任务可豁免此 Gate"
+        "Create an ADR file: decision-layer/adr/ADR-NNN-title.md",
+        "Ensure the ADR includes Status, Context, and Decision sections",
+        "L1 tasks are exempt from this gate"
       ]
     },
     "design-tradeoff": {
       "id": "G010",
       "name": "design-tradeoff",
-      "description": "方案设计是否包含备选方案、权衡分析与最终决策",
+      "description": "Whether the design includes alternatives, trade-off analysis, and a final decision",
       "script": "governance/gates/design-tradeoff.sh",
       "applies_to": [
         "ARCH_REVIEW"
@@ -116,242 +116,242 @@
         "L3": "hard"
       },
       "l1_exempt": true,
-      "fail_message": "ARCH_REVIEW 质量告警：设计权衡信息不完整，建议补充后继续",
+      "fail_message": "ARCH_REVIEW quality warning: design trade-off information is incomplete; add it before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "在 ADR 中至少列出两个备选方案",
-        "补充 trade-off（复杂度/风险/成本/性能）",
-        "明确最终决策与理由",
-        "ADR 是唯一设计产物，不维护平行设计文档"
+        "List at least two alternatives in the ADR",
+        "Add trade-offs (complexity, risk, cost, performance)",
+        "State the final decision and rationale",
+        "The ADR is the single design artifact; do not maintain parallel design documents"
       ]
     },
     "task-decomposition-lock": {
       "id": "G003",
       "name": "task-decomposition-lock",
-      "description": "L2/L3 需 plan 文件存在且不含占位符并已确认；L1 可使用 workflow-state/context 的摘要确认",
+      "description": "L2/L3 tasks require a confirmed plan without placeholders; L1 may use a summary confirmation in workflow-state/context",
       "script": "governance/gates/task-decomposition-lock.sh",
       "applies_to": [
         "TASK_DECOMPOSITION"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "TASK_DECOMPOSITION 未通过：plan 缺失、含占位符或未确认",
+      "fail_message": "TASK_DECOMPOSITION failed: the plan is missing, contains placeholders, or is unconfirmed",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "运行 /plan 生成执行计划",
-        "确保 plan 文件无 TBD/TODO/PLACEHOLDER",
-        "L1 快速通道可写入 plan_summary_confirmed: true",
-        "用户确认执行计划"
+        "Run /plan to generate the execution plan",
+        "Ensure the plan contains no TBD/TODO/PLACEHOLDER markers",
+        "The L1 fast path may record plan_summary_confirmed: true",
+        "Obtain user confirmation for the execution plan"
       ]
     },
     "plan-confirm": {
       "id": "G004",
       "name": "plan-confirm",
-      "description": "用户已明确确认执行计划；L1 可使用 workflow-state/context 的对话确认",
+      "description": "Whether the user explicitly confirmed the execution plan; L1 may use conversational confirmation in workflow-state/context",
       "script": "governance/gates/plan-confirm.sh",
       "applies_to": [
         "PLAN_CONFIRM"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "PLAN_CONFIRM 未通过：用户未确认执行计划",
+      "fail_message": "PLAN_CONFIRM failed: the user has not confirmed the execution plan",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "向用户展示完整执行计划",
-        "展示 Requirement Mapping 摘要，确认 REQ/NFR/OUT 覆盖无缺口",
-        "获取用户明确确认（口头或书面）",
-        "L1 快速通道可写入 plan_confirmed: true 与 approval_mode: conversation",
-        "确认范围、拆解、风险、验收标准"
+        "Show the complete execution plan to the user",
+        "Show a Requirement Mapping summary confirming REQ/NFR/OUT coverage has no gaps",
+        "Obtain explicit user confirmation (verbal or written)",
+        "The L1 fast path may record plan_confirmed: true and approval_mode: conversation",
+        "Confirm scope, decomposition, risks, and acceptance criteria"
       ]
     },
     "requirement-design-coverage": {
       "id": "G011",
       "name": "requirement-design-coverage",
-      "description": "spec 中的 REQ/NFR/OUT 条目是否在 ADR 和 plan 中得到显式覆盖",
+      "description": "Whether REQ/NFR/OUT items in the spec are explicitly covered in the ADR and plan",
       "script": "governance/gates/requirement-design-coverage.sh",
       "applies_to": [
         "PLAN_CONFIRM"
       ],
       "severity": "soft",
       "l1_exempt": true,
-      "fail_message": "PLAN_CONFIRM 质量告警：存在未覆盖需求，建议补齐映射后继续",
+      "fail_message": "PLAN_CONFIRM quality warning: uncovered requirements remain; complete the mapping before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "优先在 ADR 中补充对未覆盖需求的设计响应（单一设计产物）",
-        "plan 仅补充执行拆解，不新增平行设计文档",
-        "在 spec 中使用 REQ/NFR/OUT 编号（如 REQ-001, NFR-001, OUT-001）",
-        "在 ADR 中补充 Requirement Mapping，在 plan 中补充 Requirement Mapping / Task Covers",
-        "确保关键需求在 ADR 与 plan 中可追踪"
+        "Prefer adding design responses for uncovered requirements in the ADR (the single design artifact)",
+        "The plan adds execution decomposition only; do not add parallel design documents",
+        "Use REQ/NFR/OUT IDs in the spec (for example, REQ-001, NFR-001, OUT-001)",
+        "Add Requirement Mapping to the ADR and Requirement Mapping / Task Covers to the plan",
+        "Ensure key requirements are traceable in both the ADR and plan"
       ]
     },
     "discovery-risk-tags": {
       "id": "G013",
       "name": "discovery-risk-tags",
-      "description": "DISCOVERY 输出是否包含最小风险标签集合",
+      "description": "Whether DISCOVERY output includes the minimum risk-tag set",
       "script": "governance/gates/discovery-risk-tags.sh",
       "applies_to": [
         "DISCOVERY"
       ],
       "severity": "soft",
       "l1_exempt": true,
-      "fail_message": "DISCOVERY 质量告警：风险标签不完整，建议补齐后继续",
+      "fail_message": "DISCOVERY quality warning: risk tags are incomplete; add them before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "在 spec 中补充 Risk Tags 章节",
-        "至少包含 business / technical / dependency 三类标签"
+        "Add a Risk Tags section to the spec",
+        "Include at least the three categories: business / technical / dependency"
       ]
     },
     "context-hydration": {
       "id": "G005",
       "name": "context-hydration",
-      "description": "所有 P0 Spec 文件是否存在",
+      "description": "Whether all required P0 spec files exist",
       "script": "governance/gates/context-hydration.sh",
       "applies_to": [
         "CONTEXT_HYDRATION"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "CONTEXT_HYDRATION 未通过：缺少上下文契约文件",
+      "fail_message": "CONTEXT_HYDRATION failed: context contract files are missing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "确保 P0 文件存在: project-spec.md, architecture-spec.md",
-        "L2+ 任务还需: api-spec.md, test-spec.md, constraints-spec.md, domain-boundaries.md",
-        "检查 bridges/context-hydration.md 了解注水流程"
+        "Ensure P0 files exist: project-spec.md, architecture-spec.md",
+        "L2+ tasks also require: api-spec.md, test-spec.md, constraints-spec.md, domain-boundaries.md",
+        "See bridges/context-hydration.md for the hydration workflow"
       ]
     },
     "decision-freeze": {
       "id": "G006",
       "name": "decision-freeze",
-      "description": "自上次 ARCH_REVIEW 后 ADR/specs 是否未被修改",
+      "description": "Whether ADRs/specs have remained unchanged since the last ARCH_REVIEW",
       "script": "governance/gates/decision-freeze.sh",
       "applies_to": [
         "IMPLEMENTATION"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "决策冻结违规：IMPLEMENTATION 期间不得修改 ADR 或 Specs",
+      "fail_message": "Decision-freeze violation: ADRs and specs must not change during IMPLEMENTATION",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "如果需要修改冻结项，请先回退到 Decision Layer",
-        "运行: transition.sh IMPLEMENTATION ARCH_REVIEW --reason change_request",
-        "或创建新的 ADR 记录变更决策"
+        "If a frozen item must change, return to Decision Layer first",
+        "Run: transition.sh IMPLEMENTATION ARCH_REVIEW --reason change_request",
+        "Or create a new ADR recording the change decision"
       ]
     },
     "test-presence": {
       "id": "G007",
       "name": "test-presence",
-      "description": "本次变更是否包含对应测试文件",
+      "description": "Whether this change includes corresponding test files",
       "script": "governance/gates/test-presence.sh",
       "applies_to": [
         "SELF_REVIEW"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "没有对应测试的代码不能进入 SELF_REVIEW",
+      "fail_message": "Code without corresponding tests cannot enter SELF_REVIEW",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "确保测试文件存在",
-        "检查 project-config.yml 中的 test_command 配置",
-        "参考 test-spec.md 了解测试要求"
+        "Ensure test files exist",
+        "Check the test_command configuration in project-config.yml",
+        "See test-spec.md for testing requirements"
       ]
     },
     "acceptance-check": {
       "id": "G008",
       "name": "acceptance-check",
-      "description": "验收项与结果证据映射检查",
+      "description": "Check the mapping between acceptance items and result evidence",
       "script": "governance/gates/acceptance-check.sh",
       "applies_to": [
         "SHIP_REVIEW"
       ],
       "severity": "hard",
       "l1_exempt": true,
-      "fail_message": "存在未覆盖的验收项，请补充证据或调整验收标准",
+      "fail_message": "Uncovered acceptance items remain; add evidence or adjust the acceptance criteria",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "检查 plan 中的 acceptance 列表",
-        "确保每项验收标准都有对应测试/文档/截图证据",
-        "在 artifacts/acceptance/ 目录下补充证据文件",
-        "或更新 plan 调整验收标准"
+        "Check the acceptance list in the plan",
+        "Ensure every acceptance criterion has corresponding test/document/screenshot evidence",
+        "Add evidence files under artifacts/acceptance/",
+        "Or update the plan to adjust the acceptance criteria"
       ]
     },
     "commit-message-format": {
       "id": "G014",
       "name": "commit-message-format",
-      "description": "最近提交信息是否符合统一格式 type(scope): summary",
+      "description": "Whether recent commit messages follow the unified type(scope): summary format",
       "script": "governance/gates/commit-message-format.sh",
       "applies_to": [
         "SHIP_REVIEW"
       ],
       "severity": "soft",
       "l1_exempt": false,
-      "fail_message": "SHIP_REVIEW 质量告警：提交信息格式不统一，建议规范后继续",
+      "fail_message": "SHIP_REVIEW quality warning: commit-message format is inconsistent; standardize it before continuing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "使用格式: type(scope): summary（scope 可选）",
-        "允许 type: feat|fix|refactor|docs|test|chore|perf|ci|build|revert",
-        "建议在提交前自检最近提交信息格式一致性"
+        "Use the format type(scope): summary (scope is optional)",
+        "Allowed types: feat|fix|refactor|docs|test|chore|perf|ci|build|revert",
+        "Check recent commit-message consistency before committing"
       ]
     },
     "verification-evidence": {
       "id": "G016",
       "name": "verification-evidence",
-      "description": "SHIP_REVIEW 前必须有可机器检查的测试证据；L1 可使用 conversation + 证据确认",
+      "description": "SHIP_REVIEW requires machine-checkable test evidence; L1 may use conversational approval plus evidence confirmation",
       "script": "governance/gates/verification-evidence.sh",
       "applies_to": [
         "SHIP_REVIEW"
       ],
       "severity": "hard",
       "l1_exempt": false,
-      "fail_message": "VERIFICATION_EVIDENCE 未通过：缺少测试验证证据",
+      "fail_message": "VERIFICATION_EVIDENCE failed: test verification evidence is missing",
       "exit_codes": {
         "pass": 0,
         "block": 1,
         "infra_error": 2
       },
       "remediation": [
-        "运行测试并将输出保存到 artifacts/verification/ 目录",
-        "设置 context test_output 包含测试结果",
-        "L1 快速通道可设置 verification_confirmed: true + approval_mode: conversation"
+        "Run tests and save output to the artifacts/verification/ directory",
+        "Set context test_output to include test results",
+        "The L1 fast path may set verification_confirmed: true + approval_mode: conversation"
       ]
     }
   },

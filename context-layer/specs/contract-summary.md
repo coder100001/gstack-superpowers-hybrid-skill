@@ -1,51 +1,51 @@
-# 契约摘要模板
+# Contract Summary Template
 
-> 进入下一阶段时，仅保留以下字段，释放前序上下文。
-> 本模板定义"最小保留集合"，确保关键信息不丢失。
+> When entering the next phase, retain only the following fields and release prior context.
+> This template defines the "minimum retained set" to ensure critical information is not lost.
 
-## 必需字段
+## Required Fields
 
-| 字段 | 类型 | 说明 | 示例 |
+| Field | Type | Description | Example |
 |------|------|------|------|
-| `goal` | string | 任务目标 | "添加用户登录功能" |
-| `boundary` | string[] | 边界约束 | ["不改动数据库 schema", "保持向后兼容"] |
-| `risks` | string[] | 已识别风险 | ["安全风险: 密码存储", "性能影响: 查询优化"] |
-| `acceptance` | string[] | 验收标准 | ["登录成功返回 token", "错误提示正确显示"] |
-| `frozen` | string[] | 冻结项 | ["ADR-001", "api-spec.yaml", "domain-boundaries.md"] |
+| `goal` | string | Task goal | "Add user login" |
+| `boundary` | string[] | Boundary constraints | ["Do not change the database schema", "Maintain backward compatibility"] |
+| `risks` | string[] | Identified risks | ["Security risk: password storage", "Performance impact: query optimization"] |
+| `acceptance` | string[] | Acceptance criteria | ["Login returns a token on success", "Errors are displayed correctly"] |
+| `frozen` | string[] | Frozen items | ["ADR-001", "api-spec.yaml", "domain-boundaries.md"] |
 
-## 输出格式
+## Output Format
 
 ```yaml
 contract_summary:
-  goal: "添加用户登录功能"
+  goal: "Add user login"
   boundary:
-    - "不改动数据库 schema"
-    - "保持向后兼容"
+    - "Do not change the database schema"
+    - "Maintain backward compatibility"
   risks:
-    - "安全风险: 密码存储"
-    - "性能影响: 查询优化"
+    - "Security risk: password storage"
+    - "Performance impact: query optimization"
   acceptance:
-    - "登录成功返回 token"
-    - "错误提示正确显示"
+    - "Login returns a token on success"
+    - "Errors are displayed correctly"
   frozen:
     - "ADR-001"
     - "api-spec.yaml"
     - "domain-boundaries.md"
 ```
 
-## 使用规则
+## Usage Rules
 
-1. **进入下一阶段时**：从当前上下文提取上述 5 个字段，其余释放
-2. **冻结项检查**：若后续修改涉及 `frozen` 列表中的文件，触发 `decision-freeze` Gate
-3. **验收映射**：`acceptance` 列表中的每项必须在 SHIP_REVIEW 阶段有对应证据
+1. **When entering the next phase**: Extract the five fields above from the current context and release the rest
+2. **Frozen-item check**: If a subsequent change touches a file in the `frozen` list, trigger the `decision-freeze` gate
+3. **Acceptance mapping**: Each item in the `acceptance` list must have corresponding evidence during the SHIP_REVIEW phase
 
-## 阶段间传递示例
+## Cross-Phase Handoff Examples
 
 ### IDEA → DISCOVERY
 
 ```yaml
 contract_summary:
-  goal: "用户反馈系统"
+  goal: "User feedback system"
   boundary: []
   risks: []
   acceptance: []
@@ -56,15 +56,15 @@ contract_summary:
 
 ```yaml
 contract_summary:
-  goal: "用户反馈系统"
+  goal: "User feedback system"
   boundary:
-    - "使用现有数据库"
-    - "不引入新依赖"
+    - "Use the existing database"
+    - "Do not introduce new dependencies"
   risks:
-    - "数据量增长风险"
+    - "Data growth risk"
   acceptance:
-    - "用户可提交反馈"
-    - "管理员可查看反馈列表"
+    - "Users can submit feedback"
+    - "Administrators can view the feedback list"
   frozen:
     - "ADR-005"
 ```
@@ -73,15 +73,15 @@ contract_summary:
 
 ```yaml
 contract_summary:
-  goal: "用户反馈系统"
+  goal: "User feedback system"
   boundary:
-    - "使用现有数据库"
-    - "不引入新依赖"
+    - "Use the existing database"
+    - "Do not introduce new dependencies"
   risks:
-    - "数据量增长风险"
+    - "Data growth risk"
   acceptance:
-    - "用户可提交反馈"
-    - "管理员可查看反馈列表"
+    - "Users can submit feedback"
+    - "Administrators can view the feedback list"
   frozen:
     - "ADR-005"
     - "api-spec.yaml"
@@ -90,5 +90,5 @@ contract_summary:
 
 ---
 
-**版本**: v4.1  
-**最后更新**: 2026-05-26
+**Version**: v4.1
+**Last Updated**: 2026-05-26

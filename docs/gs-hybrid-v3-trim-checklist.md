@@ -1,31 +1,40 @@
-# gs-hybrid-v3 精简清单（保留/删除）
+# gs-hybrid-v3 Trim Checklist
 
-## 保留
+This checklist keeps the hybrid skill entry point thin and prevents duplicated machine rules.
 
-- 主流程入口（状态链）
-- 加载策略速查表
-- 单一执行路由表（按状态）
-- 三层职责摘要
-- 真相源链接与校验命令
-- 异常处理入口链接
+## Keep in `SKILL.md`
 
-## 删除/外置
+- The five-phase workflow summary.
+- Module loading map.
+- Hard boundary summary.
+- One readable routing summary.
+- Links to truth-source files and validation commands.
+- Links to exception and rollback guidance.
 
-- 状态转换详细表（外置到 `governance/state-machine.yaml`）
-- Hard Gate 详细规则（外置到 `governance/gates.yaml`）
-- 双重路由表示（删除按层重复技能列表）
-- 重复的“决策冻结/上下文注水”长段解释
-- 冗余分隔与重复示例
+## Keep outside `SKILL.md`
 
-## 验收命令
+- Full state transition tables → `governance/state-machine.yaml`
+- Detailed gate rules → `governance/gates.yaml`
+- Per-state skill routing → `schema/skill-routes.yaml`
+- Phase-specific instructions → `skills/hybrid/gs-hybrid-v3/modules/`
+- Duplicated descriptions of decision freeze or context hydration → corresponding layer and bridge documents
+- Repeated examples and long explanatory prose
+
+## Validation
 
 ```bash
+./scripts/validate-project.sh
+./scripts/validate-skills.sh
+./scripts/resolve-module-refs.sh --check
+./scripts/validate-module-load.sh
 ./scripts/validate-state-machine.sh
-./governance/check-gates.sh --from TASK_DECOMPOSITION --to PLAN_CONFIRM --level L2
-./scripts/check-skill-routes.sh
+./scripts/yaml2json.sh --check
 ```
 
-通过标准：
-- 状态机校验通过
-- Gate 校验可按规则通过/阻断
-- 路由检查无错误（`Errors: 0`）
+## Acceptance criteria
+
+- No duplicated machine-rule tables in `SKILL.md`.
+- Every `@mod(...)` reference resolves through `schema/module-registry.yaml`.
+- Module loading matches `schema/module-load-map.yaml`.
+- Core validation commands pass.
+- Any route-health diagnostics are reviewed and either fixed or explicitly documented.

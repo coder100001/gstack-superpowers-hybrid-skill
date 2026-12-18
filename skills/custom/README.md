@@ -1,43 +1,40 @@
 # Custom Skills
 
-这个目录用于存放自定义扩展技能。
+Use this directory for project-specific or experimental extensions. Upstream synchronization does not overwrite `skills/custom/`.
 
-## 如何创建自定义技能
+## Create a custom skill
 
-1. 在此目录下创建新的技能文件夹，例如 `my-workflow/`
-2. 创建 `SKILL.md` 文件定义技能
-3. 可选：创建 `extends.md` 说明如何扩展上游技能
+1. Create a directory under `skills/custom/`, for example `my-workflow/`.
+2. Add a `SKILL.md` file with valid front matter and instructions.
+3. Optionally add an `extends.md` file describing how the skill relates to an upstream skill.
 
-## 示例结构
+Example layout:
 
-```
+```text
 custom/
-├── my-workflow/
-│   ├── SKILL.md           # 技能定义
-│   ├── extends.md         # 扩展说明（可选）
-│   └── templates/         # 模板文件（可选）
-└── gs-hybrid-v3-extended/
-    ├── SKILL.md
-    └── custom-phases/
-        ├── phase-8.md
-        └── phase-9.md
+└── my-workflow/
+    ├── SKILL.md          # Skill definition
+    ├── extends.md        # Optional extension notes
+    └── templates/        # Optional templates
 ```
 
-## 继承上游技能
+## Extend an upstream skill
 
-在 SKILL.md 的 frontmatter 中添加 `extends` 字段：
+Add an `extends` field to the front matter:
 
 ```markdown
 ---
 name: my-brainstorming
-description: 自定义头脑风暴流程
+description: Custom brainstorming workflow for this project
 extends: brainstorming
 ---
 ```
 
-## 激活自定义技能
+The `name` must be unique, and `description` should state when the skill should be triggered.
 
-在 `overrides/skill-overrides.json` 中配置：
+## Activate an override
+
+Configure a replacement in `overrides/skill-overrides.json`:
 
 ```json
 {
@@ -46,3 +43,14 @@ extends: brainstorming
   }
 }
 ```
+
+## Validate custom skills
+
+After adding or changing a skill:
+
+```bash
+./scripts/validate-skills.sh
+./scripts/generate-skills-reference.sh
+```
+
+Keep `SKILL.md` concise and avoid duplicating machine rules that belong in `schema/` or `governance/`.

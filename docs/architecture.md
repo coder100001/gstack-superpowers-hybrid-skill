@@ -1,124 +1,227 @@
-# 架构说明（v5.0.0）
+# Architecture (v7.0.0)
 
-> 本文档描述 gs-hybrid-v3 当前生效架构。详细状态和 Gate 以 YAML 真相源为准。
+This document describes the v7 `gs-hybrid-v3` skill surface and how it relates to the repository's governance runtime. For detailed machine rules, use the YAML and JSON files listed under [Sources of truth](#sources-of-truth); narrative documentation must not override them.
 
-## 1. 架构总览
+## 1. System overview
 
-系统由五个部分组成：
-- Decision Layer：需求澄清、方案审议、计划确认
-- Context Layer：Spec 契约沉淀与注水
-- Execution Layer：受约束实现、自审、QA、交付检查
-- Bridges：Decision -> Context -> Execution 的层间传递
-- Governance：状态机 + Gate + 冻结规则
+The repository combines two layers of design:
 
-## 2. 三层职责
+1. A **five-phase user-facing workflow**:
+   `DEFINE → PLAN → IMPLEMENT → VALIDATE → SHIP`.
+2. A **fine-grained governance engine** under `governance/`, which retains the v5.0.0 state machine and gate schemas used by automation and CI.
+
+The five-phase workflow is the recommended way to run the hybrid skill. The governance engine remains a compatibility and enforcement layer for detailed transition and gate checks; it is not a second workflow that the user must operate manually.
+
+At the same time, responsibilities are split across three architectural layers, connected by bridges, and governed by explicit gates:
+
+```text
+Decision Layer → Context Layer → Execution Layer
+       ↑                ↑                ↑
+ requirements       contracts        evidence
+ design and plan    hydration        verification
+```
+
+## 2. Layers and responsibilities
 
 ### Decision Layer
 
-职责：
-- 明确需求与边界
-- 完成架构审议
-- 输出可执行计划并确认
+The Decision Layer determines what should be built and why.
 
-关键状态：
-- `DISCOVERY`
-- `REQUIREMENT_LOCK`
-- `ARCH_REVIEW`
-- `TASK_DECOMPOSITION`
-- `PLAN_CONFIRM`
+Responsibilities:
+
+- Assess task complexity and risk.
+- Clarify requirements and scope boundaries.
+- Compare implementation options and record the chosen design.
+- Decompose the work into executable, verifiable tasks.
+- Obtain explicit user confirmation before implementation.
+
+Primary locations:
+
+- `decision-layer/reviews/` — product, architecture, risk, and trade-off review protocols.
+- `decision-layer/adr/` — Architecture Decision Records.
+- `skills/hybrid/gs-hybrid-v3/modules/01-define.md`
+- `skills/hybrid/gs-hybrid-v3/modules/02-plan.md`
 
 ### Context Layer
 
-职责：
-- 将决策转化为契约上下文
-- 在进入实现前完成上下文注水
+The Context Layer turns decisions into contracts that an agent can load before implementation.
 
-关键状态：
-- `CONTEXT_HYDRATION`
+Responsibilities:
+
+- Persist project, architecture, API, test, constraint, and coding-standard contracts.
+- Make project-specific constraints available across sessions.
+- Provide a predictable context-hydration entry before coding.
+
+Primary locations:
+
+- `context-layer/specs/`
+- `bridges/decision-to-context.md`
+- `bridges/context-hydration.md`
+- `governance/context-contract.yaml`
 
 ### Execution Layer
 
-职责：
-- 在冻结决策前提下实现
-- 完成自审、QA、交付检查与复盘
+The Execution Layer implements and verifies work under the confirmed constraints.
 
-关键状态：
-- `IMPLEMENTATION`
-- `SELF_REVIEW`
-- `QA`
-- `SHIP_REVIEW`
-- `RETRO`
+Responsibilities:
 
-## 3. 治理模型
+- Implement changes under decision freeze.
+- Follow the appropriate testing strategy.
+- Perform self-review, code review, QA, and validation.
+- Produce reproducible evidence before release.
 
-治理层不产出业务代码，只负责流程准入：
-- 状态是否合法流转
-- 进入状态前 Gate 是否通过
-- 冻结规则是否被破坏
+Primary locations:
 
-### 真相源
+- `execution-layer/implementation.md`
+- `execution-layer/testing.md`
+- `execution-layer/review.md`
+- `execution-layer/validation.md`
+- `skills/hybrid/gs-hybrid-v3/modules/03-implement.md`
+- `skills/hybrid/gs-hybrid-v3/modules/04-validate.md`
+- `skills/hybrid/gs-hybrid-v3/modules/05-ship.md`
 
-- 状态机：`governance/state-machine.yaml`
-- Gate：`governance/gates.yaml`
-- 路由：`schema/skill-routes.yaml`
-- 运行时上下文契约：`governance/context-contract.yaml`
-- 状态文件管理器：`governance/lib/state-manager.sh`
+### Bridges
 
-### 执行入口
+Bridges define how decisions and context move between layers:
 
-- 状态机校验：`scripts/validate-state-machine.sh`
-- Gate 校验：`governance/check-gates.sh`
-- 路由解析：`scripts/resolve-skill-routes.sh`
-- 路由摘要检查：`scripts/check-skill-routes.sh`
+- `bridges/decision-to-context.md` — turn confirmed decisions into context artifacts.
+- `bridges/context-hydration.md` — load the right contracts before implementation.
 
-## 4. 状态机与 Gate 的关系
+### Governance
 
-- 每个状态可配置 `entry_gate`
-- `check-gates.sh --from --to --level [--context]` 根据目标状态触发 Gate
-- Gate 脚本返回：
-  - `0` 通过
-  - `1` 阻断
-  - `2` 基础设施/执行错误
+Governance does not produce product code. It controls whether a workflow transition is allowed:
 
-## 5. 路由与上下文策略
+- Validate state transitions.
+- Run entry gates before protected states.
+- Detect violations of decision freeze.
+- Validate structured outputs against schemas.
 
-### 路由策略
+Primary locations:
 
-- 机器路由表只在 `schema/skill-routes.yaml` 维护
-- `scripts/resolve-skill-routes.sh` 消费 `detect` 规则并输出实际命中技能
-- `skills/hybrid/gs-hybrid-v3/SKILL.md` 只保留可读摘要
-- `scripts/check-skill-routes.sh` 核对摘要引用与本地技能目录
-- 未注册技能记录为信息项（Info），不阻断
-
-### 上下文策略
-
-- `SKILL.md` 保持薄层，避免重复大表
-- 进入下一阶段后释放前序细节，仅保留契约摘要
-- 细节由模块文档与治理 YAML 承担
-- Gate 读取优先级：`context > workflow-state（secondary source） > fallback`
-- `L1` 可在 `context/workflow-state` 中记录对话式确认，不强制独立 spec/plan 文件
-- `workflow-state.md` 由 `governance/lib/state-manager.sh` 统一管理，所有写入（transition、gate）通过该管理器完成
-
-## 6. 设计约束
-
-- 单一真相源：状态/Gate 只在 YAML 定义
-- 文档不复制机器规则，避免双写漂移
-- 任何流程描述冲突时，以脚本行为和 YAML 为准
-- 单一设计产物：ADR 是唯一设计决策载体；plan 只承担执行拆解，不维护平行设计文档
-- spec 只回答需求与约束，不承载最终设计决策；ADR 回答方案对比、trade-off 与最终决策
-- `DISCOVERY` 只探索候选方向与问题证据，不做最终定稿；`ARCH_REVIEW` 才对这些候选方向做正式多方案比较并落 ADR
-- 需求追踪使用显式 ID：spec 中的 `REQ/NFR/OUT` 必须在 ADR 与 plan 中出现，避免依赖弱关键词匹配
-- 增强策略：优先增强既有 Superpowers 产物（spec/ADR/plan）的质量审查，不新增产物类型
-- 提交信息规范：在 `SHIP_REVIEW` 通过 `commit-message-format` gate 进行格式一致性检查（Phase A 为 soft）
-
-## 7. 相关文件
-
-- `skills/hybrid/gs-hybrid-v3/SKILL.md`
 - `governance/state-machine.yaml`
 - `governance/gates.yaml`
 - `governance/check-gates.sh`
+- `governance/decision-freeze.md`
 - `governance/lib/state-manager.sh`
-- `scripts/validate-state-machine.sh`
-- `scripts/resolve-skill-routes.sh`
-- `scripts/check-skill-routes.sh`
-- `schema/skill-routes.yaml`
+- `governance/schemas/`
+
+## 3. Five-phase orchestration
+
+The `gs-hybrid-v3` entry skill is intentionally thin. It presents five phases and loads the relevant module on demand:
+
+| Phase | Module | Main outcome |
+|---|---|---|
+| `DEFINE` | `01-define.md` | Complexity assessment, clarified requirements, and a spec |
+| `PLAN` | `02-plan.md` | Design decision, task decomposition, and a confirmed plan |
+| `IMPLEMENT` | `03-implement.md` | Context hydration, tests, and implementation under decision freeze |
+| `VALIDATE` | `04-validate.md` | Self-review, test evidence, and QA where required |
+| `SHIP` | `05-ship.md` | Release readiness and retrospective notes |
+
+The minimum hard boundaries are:
+
+- `DEFINE → PLAN` — requirements must be confirmed by the user.
+- `PLAN → IMPLEMENT` — the plan must be confirmed, and context must be ready before coding.
+- `IMPLEMENT → VALIDATE` — implementation and tests must be in a verifiable state.
+- `VALIDATE → SHIP` — reproducible evidence must exist.
+
+Complexity levels L0–L3 determine how many phases and review activities are required. The level definitions are documented in `skills/hybrid/gs-hybrid-v3/modules/01-define.md`.
+
+## 4. Governance state machine and gates
+
+`governance/state-machine.yaml` is the single machine-readable source for governance states and transitions. `governance/gates.yaml` defines the gates attached to protected target states.
+
+Gate execution:
+
+```bash
+./governance/check-gates.sh \
+  --from <current-state> \
+  --to <target-state> \
+  --level <L0|L1|L2|L3> \
+  [--context path/to/context]
+```
+
+Gate scripts return:
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Passed |
+| `1` | Blocked by a failed hard gate |
+| `2` | Infrastructure or execution error |
+
+Gate definitions can specify severity by complexity level, L1 exemptions, remediation steps, and structured JSON output.
+
+## 5. Routing and module loading
+
+Routing and module loading are data-driven:
+
+| File | Responsibility |
+|---|---|
+| `schema/skill-routes.yaml` | State- and condition-based routing to skills |
+| `schema/module-registry.yaml` | Maps module-reference IDs to module filenames |
+| `schema/module-load-map.yaml` | Maps workflow states to modules and framework files |
+| `schema/skill.schema.json` | Schema for skill front matter |
+
+`skills/hybrid/gs-hybrid-v3/SKILL.md` is a readable entry point and routing summary. Detailed routing rules live in `schema/skill-routes.yaml`, and detailed workflow behavior lives in the five modules.
+
+Related scripts:
+
+- `scripts/resolve-skill-routes.sh` — intended to resolve conditional routing rules.
+- `scripts/check-skill-routes.sh` — checks route-summary anchors and local skill availability.
+- `scripts/resolve-module-refs.sh` — validates or resolves module-reference tokens.
+- `scripts/validate-module-load.sh` — checks the module load map against module files.
+
+## 6. Context strategy
+
+Context resolution follows a strict precedence order:
+
+1. Explicit context file.
+2. `artifacts/workflow-state.md` as a secondary source.
+3. Implicit discovery as a last resort; any fallback must be logged.
+
+Additional rules:
+
+- `L1` work may record conversational confirmations in `workflow-state` or `context` instead of requiring separate spec and plan files.
+- `governance/lib/state-manager.sh` is the write path for workflow state; transitions and gate updates should not edit state files ad hoc.
+- An ADR is the single design-decision artifact. Plans describe execution and do not maintain a parallel design document.
+- Specs describe requirements, constraints, acceptance criteria, and candidate directions. Final design choices belong in the ADR.
+- `REQ`, `NFR`, and `OUT` IDs provide explicit traceability between specs, ADRs, and plans.
+
+## 7. Design constraints
+
+- **Single source of truth**: machine rules live in YAML/JSON and are not copied into multiple documents.
+- **Thin skills**: `SKILL.md` stays short and loads detailed modules only when needed.
+- **Evidence over assertions**: completion requires verifiable test or review output.
+- **Decision freeze**: confirmed architecture, scope, API contracts, and domain boundaries cannot change silently during implementation.
+- **Explicit traceability**: requirement IDs must map into design decisions and task plans.
+- **Version scopes are explicit**: product/skill version, governance schema version, and upstream bundle version are tracked separately.
+
+## 8. Sources of truth
+
+| Concern | Canonical source |
+|---|---|
+| Skill entry and phase summary | `skills/hybrid/gs-hybrid-v3/SKILL.md` |
+| Module filenames | `schema/module-registry.yaml` |
+| State-to-module loading | `schema/module-load-map.yaml` |
+| Governance state machine | `governance/state-machine.yaml` |
+| Gate definitions | `governance/gates.yaml` |
+| Skill routing | `schema/skill-routes.yaml` |
+| Runtime context keys and precedence | `governance/context-contract.yaml` |
+| Workflow-state writes | `governance/lib/state-manager.sh` |
+
+When documentation conflicts with one of these sources, the source file wins.
+
+## 9. Validation entry points
+
+```bash
+./scripts/validate-project.sh
+./scripts/validate-skills.sh
+./scripts/resolve-module-refs.sh --check
+./scripts/validate-module-load.sh
+./scripts/validate-state-machine.sh
+./scripts/yaml2json.sh --check
+```
+
+Generated artifacts:
+
+- `docs/skills-reference.md` — generated by `./scripts/generate-skills-reference.sh`.
+- `docs/route-health.md` — generated by `./scripts/check-skill-routes.sh` and ignored by Git.

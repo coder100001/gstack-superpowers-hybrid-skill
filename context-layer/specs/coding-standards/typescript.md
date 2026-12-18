@@ -1,7 +1,7 @@
 # TypeScript Coding Standards
 
-> **模块**: 编码规则 · **ID 前缀**: `TS-*`
-> **适用**: TypeScript / Node.js / Deno / Bun
+> **Module**: Coding Standards · **ID Prefix**: `TS-*`
+> **Applies To**: TypeScript / Node.js / Deno / Bun
 
 ---
 
@@ -9,10 +9,10 @@
 
 | Category | ID Range | Count | Severity Mix |
 |:---------|:---------|:-----:|:-------------|
-| 命名规范 | TS-N001 ~ TS-N006 | 6 | 0 error / 3 warning / 1 info |
-| 类型安全 | TS-T001 ~ TS-T006 | 6 | 1 error / 4 warning / 1 info |
-| 错误处理 | TS-E001 ~ TS-E004 | 4 | 2 error / 1 warning / 1 info |
-| 架构与导入 | TS-A001 ~ TS-A004 | 4 | 1 error / 2 warning / 1 info |
+| Naming Conventions | TS-N001 ~ TS-N006 | 6 | 0 error / 3 warning / 1 info |
+| Type Safety | TS-T001 ~ TS-T006 | 6 | 1 error / 4 warning / 1 info |
+| Error Handling | TS-E001 ~ TS-E004 | 4 | 2 error / 1 warning / 1 info |
+| Architecture & Imports | TS-A001 ~ TS-A004 | 4 | 1 error / 2 warning / 1 info |
 
 ---
 
@@ -64,4 +64,4 @@
 
 ---
 
-**关联**: [index.md](./index.md) · [common.md](./common.md)
+**Related Files**: [index.md](./index.md) · [common.md](./common.md)

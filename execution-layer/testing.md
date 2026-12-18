@@ -1,60 +1,60 @@
 # Testing Rules
 
-> **层**: Execution Layer · **职责**: 验证实现质量
-> **前置条件**: 代码实现已完成（见 implementation.md）
-> **禁止**: 跳过测试、伪造测试覆盖、测试与实现分离
+> **Layer**: Execution Layer · **Responsibility**: Validate implementation quality
+> **Prerequisites**: Code implementation complete (see [implementation.md](./implementation.md))
+> **Prohibited**: Skipping tests, falsifying test coverage, separating tests from implementation
 
 ---
 
-## 1. 测试分层
+## 1. Test Layers
 
-### 1.1 单元测试
-- **范围**: 单个函数、类、模块
-- **目标**: 验证内部逻辑正确性
-- **覆盖率**: 公开 API 100%，核心逻辑 90%+
-- **执行速度**: < 10ms/测试
-- **隔离性**: 完全独立，无外部依赖
+### 1.1 Unit Tests
+- **Scope**: A single function, class, or module
+- **Goal**: Verify internal logic correctness
+- **Coverage**: 100% of public APIs, 90%+ of core logic
+- **Execution speed**: < 10ms/test
+- **Isolation**: Fully independent, with no external dependencies
 
-### 1.2 集成测试
-- **范围**: 模块间交互、API 契约
-- **目标**: 验证组件协作
-- **覆盖率**: 关键集成路径 100%
-- **执行速度**: < 100ms/测试
-- **隔离性**: 最小化外部依赖（使用 mock/stub）
+### 1.2 Integration Tests
+- **Scope**: Interactions between modules, API contracts
+- **Goal**: Verify component collaboration
+- **Coverage**: 100% of critical integration paths
+- **Execution speed**: < 100ms/test
+- **Isolation**: Minimize external dependencies (use mocks/stubs)
 
-### 1.3 E2E 测试
-- **范围**: 完整用户流程
-- **目标**: 验证端到端功能
-- **覆盖率**: 核心用户路径 100%
-- **执行速度**: 按需运行
-- **隔离性**: 使用测试环境
+### 1.3 E2E Tests
+- **Scope**: Complete user flows
+- **Goal**: Verify end-to-end functionality
+- **Coverage**: 100% of critical user paths
+- **Execution speed**: Run on demand
+- **Isolation**: Use a test environment
 
 ---
 
-## 2. 覆盖率要求
+## 2. Coverage Requirements
 
-> **单一真相源**: 覆盖率指标的权威定义在 [test-spec.md](../context-layer/specs/test-spec.md) §2。本节仅引用，不重新定义。如本节与 test-spec.md 冲突，以 test-spec.md 为准。
+> **Single Source of Truth**: The authoritative definition of coverage metrics is in [test-spec.md](../context-layer/specs/test-spec.md) §2. This section only references it and does not redefine it. If this section conflicts with test-spec.md, test-spec.md takes precedence.
 
-| 层级 | 行覆盖 | 分支覆盖 | 函数覆盖 | 来源 |
+| Layer | Line Coverage | Branch Coverage | Function Coverage | Source |
 |:-----|:-------|:---------|:---------|:-----|
-| 单元测试 | ≥ 80% | ≥ 70% | ≥ 90% | test-spec §2.1 |
-| 集成测试 | ≥ 60% | ≥ 50% | ≥ 70% | test-spec §2.2 |
-| E2E 测试 | - | - | ≥ 80%（核心路径） | test-spec §2.3 |
+| Unit tests | ≥ 80% | ≥ 70% | ≥ 90% | test-spec §2.1 |
+| Integration tests | ≥ 60% | ≥ 50% | ≥ 70% | test-spec §2.2 |
+| E2E tests | - | - | ≥ 80% (critical paths) | test-spec §2.3 |
 
-**红线**: 未达标的代码不得合并（见 test-spec §2.4 执行规则）。
+**Red Line**: Code that does not meet the threshold must not be merged (see test-spec §2.4 enforcement rules).
 
 ---
 
-## 3. 测试策略
+## 3. Test Strategy
 
-### 3.1 TDD 流程
+### 3.1 TDD Process
 ```
 Red → Green → Refactor
   ↓        ↓         ↓
-失败测试  最简实现  契约内优化
+Failing tests  Minimal implementation  Optimization within the contract
 ```
 
-### 3.2 测试文件结构
+### 3.2 Test File Structure
 ```
 src/
   ├── module.ts
@@ -64,48 +64,50 @@ tests/
   └── e2e/
 ```
 
-### 3.3 测试命名规范
-- `should{行为}When{条件}`
-- 示例: `shouldReturnUserWhenValidId`
+### 3.3 Test Naming Convention
+- `should{Behavior}When{Condition}`
+- Example: `shouldReturnUserWhenValidId`
 
 ---
 
-## 4. 禁用测试反模式
+## 4. Prohibited Testing Anti-Patterns
 
-### 4.1 绝对禁止
-- ❌ 测试与实现耦合过紧
-- ❌ 忽略边缘情况
-- ❌ 测试依赖执行顺序
-- ❌ 硬编码测试数据
-- ❌ 伪造测试覆盖
+### 4.1 Strictly Prohibited
+- ❌ Tests are too tightly coupled to the implementation
+- ❌ Edge cases are ignored
+- ❌ Tests depend on execution order
+- ❌ Test data is hardcoded
+- ❌ Test coverage is falsified
 
-### 4.2 不推荐
-- ⚠️ 过度使用 mock
-- ⚠️ 测试重复代码
-- ⚠️ 慢测试（> 1s）
-- ⚠️ 无断言的测试
+### 4.2 Not Recommended
+- ⚠️ Excessive use of mocks
+- ⚠️ Duplicated test code
+- ⚠️ Slow tests (> 1s)
+- ⚠️ Tests without assertions
 
 ---
 
-## 5. 测试执行
+## 5. Test Execution
 
-### 5.1 本地执行
+### 5.1 Local Execution
 ```bash
-# 单元测试
+# Unit tests
 npm test -- --watch
 
-# 集成测试
+# Integration tests
 npm run test:integration
 
-# 全量测试
+# Full test suite
 npm run test:all
 ```
 
-### 5.2 CI/CD 执行
-- 每次提交: 单元测试 + 覆盖率检查
-- PR 时: 全量测试
-- 发布前: E2E 测试
+### 5.2 CI/CD Execution
+- On every commit: unit tests + coverage check
+- On PR: full test suite
+- Before release: E2E tests
 
 ---
 
-**关联文件**: [implementation.md](./implementation.md) · [review.md](./review.md) · [validation.md](./validation.md)
+## Related Files
+
+[implementation.md](./implementation.md) · [review.md](./review.md) · [validation.md](./validation.md)

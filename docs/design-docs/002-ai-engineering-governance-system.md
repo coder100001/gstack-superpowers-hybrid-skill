@@ -1,25 +1,25 @@
 # AI Engineering Governance System (DEPRECATED)
 
-> **⚠️ 已迁移至 `decision-layer/adr/ADR-001-initial-architecture-framework.md`**
-> 此文档为历史存档，内容已重构为标准 ADR 格式。新读者请参考 ADR-001。
+> **⚠️ Migrated to `decision-layer/adr/ADR-001-initial-architecture-framework.md`**
+> This document is a historical archive; its content has been restructured into the standard ADR format. New readers should refer to ADR-001.
 
-> **设计文档编号**: 002
-> **状态**: 已替代 (2026-05-18)
-> **复杂度**: L2
-> **设计者**: Human + AI
+> **Design Document ID**: 002
+> **Status**: Superseded (2026-05-18)
+> **Complexity**: L2
+> **Designer**: Human + AI
 
 ---
 
-## 1. 背景与动机
+## 1. Background and Motivation
 
-当前 gs-hybrid-v3 v3.7 的问题：
+Problems with the current gs-hybrid-v3 v3.7:
 
-1. **决策与执行混合**：Superpowers 和 GStack 的技能按来源组织而非按职责组织，导致"思考"和"实现"在同一技能中混杂。
-2. **缺少 Decision Artifact**：讨论完直接跳 coding，缺少正式的决策记录→上下文固化→执行的传递链。
-3. **角色扮演而非决策维度**：GStack 的评审技能以"角色 persona"而非"决策维度"运作，导致评审深度不足。
-4. **无上下文注水机制**：session restart 后所有上下文丢失，没有强制加载契约的协议。
+1. **Mixing decisions and execution**: Superpowers and GStack skills are organized by source rather than by responsibility, causing "thinking" and "implementation" to be mixed within the same skill.
+2. **Missing Decision Artifact**: jumping straight to coding after discussion, without a formal decision record → context consolidation → execution handoff chain.
+3. **Role-playing instead of decision dimensions**: GStack review skills operate with "role personas" rather than "decision dimensions," resulting in insufficient review depth.
+4. **No context-hydration mechanism**: all context is lost after a session restart, with no protocol that enforces loading contracts.
 
-## 2. 核心架构
+## 2. Core Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -48,131 +48,131 @@
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-## 3. 三层职责定义
+## 3. Three-Layer Responsibility Definitions
 
 ### 3.1 Decision Layer
 
-**职责**：多角色审议、方案决策、tradeoff 分析
+**Responsibilities**: multi-role deliberation, solution decisions, and trade-off analysis
 
-**触发条件**：
-- L2+ 任务自动触发
-- L1 任务涉及边界模糊时触发
-- 用户明确要求评审时触发
+**Trigger conditions**:
+- Automatically triggered for L2+ tasks
+- Triggered when an L1 task involves ambiguous boundaries
+- Triggered when the user explicitly requests a review
 
-**审议维度**：
-| 维度 | 决策重点 | 审议内容 |
+**Deliberation dimensions**:
+| Dimension | Decision Focus | Deliberation Content |
 |------|---------|---------|
-| Product 维度 | 业务价值 | 用户影响、范围合理性、ROI |
-| Architect 维度 | 架构 | 模块划分、依赖方向、技术选型 |
-| Performance 维度 | 性能 | 吞吐、延迟、缓存、瓶颈 |
-| Security 维度 | 安全 | 信任边界、数据暴露、权限 |
-| Operations 维度 | 运维 | 部署、回滚、监控、迁移成本 |
+| Product dimension | Business value | User impact, scope reasonableness, ROI |
+| Architect dimension | Architecture | Module boundaries, dependency direction, technology selection |
+| Performance dimension | Performance | Throughput, latency, caching, bottlenecks |
+| Security dimension | Security | Trust boundaries, data exposure, permissions |
+| Operations dimension | Operations | Deployment, rollback, monitoring, migration cost |
 
-> **注意**: AI 是分析引擎，按维度输出事实和风险评估，禁止生成角色扮演内容。
+> **Note**: AI is an analysis engine that outputs facts and risk assessments by dimension; generating role-playing content is prohibited.
 
-**输出工件**：
-- 批准的方案
-- 被否决的替代方案及理由
-- 识别的风险与缓解策略
-- 回滚策略
+**Output artifacts**:
+- Approved solution
+- Rejected alternatives and the reasons
+- Identified risks and mitigation strategies
+- Rollback strategy
 
 ### 3.2 Context Layer
 
-**职责**：上下文持久化、Spec 契约、边界强制
+**Responsibilities**: context persistence, spec contracts, and boundary enforcement
 
-**核心契约**：
-| 契约 | 内容 | 强制范围 |
+**Core contracts**:
+| Contract | Content | Enforcement Scope |
 |------|------|---------|
-| 项目规范 | 架构风格、依赖方向、禁止模式 | 全局 |
-| 领域边界 | 各域职责、隔离规则 | 模块级 |
-| 约束规则 | 事务、并发、命名、安全 | 实现级 |
-| ADR | 架构决策记录 | 全局 |
+| Project standards | Architectural style, dependency direction, prohibited patterns | Global |
+| Domain boundaries | Responsibilities of each domain, isolation rules | Module level |
+| Constraint rules | Transactions, concurrency, naming, security | Implementation level |
+| ADR | Architecture Decision Record | Global |
 
-**上下文注水协议**：
-在执行任何实现工作前，必须加载：
-1. 项目规范（project-spec）
-2. 架构规范（architecture-spec）
-3. 活跃决策（current ADRs）
-4. 活跃约束（active constraints）
+**Context Hydration Protocol**:
+Before any implementation work, the following must be loaded:
+1. Project standards (project-spec)
+2. Architecture standards (architecture-spec)
+3. Active decisions (current ADRs)
+4. Active constraints (active constraints)
 
-注水完成前禁止进入执行层。
+Entering the Execution Layer is prohibited before hydration is complete.
 
 ### 3.3 Execution Layer
 
-**职责**：受约束实现、测试、验证
+**Responsibilities**: constrained implementation, testing, and verification
 
-**强制流程**：
-1. 上下文注水（读取所有 spec）
-2. 测试失败（TDD 红）
-3. 最简实现（TDD 绿）
-4. 约束内重构
-5. 契约对照自审
+**Mandatory process**:
+1. Context hydration (read all specs)
+2. Failing test (TDD Red)
+3. Minimal implementation (TDD Green)
+4. Refactoring within constraints
+5. Self-review against contracts
 
-**红线**：
-- 禁止重新设计架构
-- 禁止修改领域边界
-- 禁止忽略约束规则
-- 禁止跳过测试
+**Red lines**:
+- Do not redesign the architecture
+- Do not modify domain boundaries
+- Do not ignore constraint rules
+- Do not skip tests
 
-## 4. 状态机
+## 4. State Machine
 
 ```
 IDEA → DISCOVERY → REQUIREMENT_LOCK → ARCH_REVIEW → TASK_DECOMPOSITION
     → IMPLEMENTATION → SELF_REVIEW → QA → SHIP_REVIEW → RETRO
 ```
 
-| 状态 | 职责 | 产出物 |
+| State | Responsibility | Output |
 |------|------|--------|
-| DISCOVERY | 需求发现 | 需求文档（功能/非功能/边界） |
-| REQUIREMENT_LOCK | 需求锁定 | 确认的需求清单 |
-| ARCH_REVIEW | 架构审议 | 架构设计文档 + ADR |
-| TASK_DECOMPOSITION | 任务拆分 | 任务清单（含验收标准） |
-| IMPLEMENTATION | 实现 | 通过测试的代码 |
-| SELF_REVIEW | 自审 | 自审报告（对照契约） |
-| QA | 质量验证 | 回归测试报告 |
-| SHIP_REVIEW | 发布审议 | 发布检查清单 |
-| RETRO | 复盘 | 复盘记录 |
+| DISCOVERY | Requirement discovery | Requirements document (functional/non-functional/boundaries) |
+| REQUIREMENT_LOCK | Requirement lock | Confirmed requirements list |
+| ARCH_REVIEW | Architecture review | Architecture design document + ADR |
+| TASK_DECOMPOSITION | Task decomposition | Task list (including acceptance criteria) |
+| IMPLEMENTATION | Implementation | Code that passes tests |
+| SELF_REVIEW | Self-review | Self-review report (against contracts) |
+| QA | Quality verification | Regression test report |
+| SHIP_REVIEW | Release review | Release checklist |
+| RETRO | Retrospective | Retrospective record |
 
-## 5. 旧技能映射
+## 5. Legacy Skill Mapping
 
-| 新层 | 来源 | 映射技能 |
+| New Layer | Source | Mapped Skills |
 |:----|:-----|:---------|
-| Decision Layer | GStack（主） | `plan-ceo-review`, `plan-eng-review`, `plan-design-review`, `plan-devex-review`, `office-hours`, `design-shotgun`, `cso` |
-| Decision Layer | Superpowers（辅） | `brainstorming`（需求发散阶段） |
-| Context Layer | GStack（主） | `context-save`, `context-restore`, `learn`, `document-generate` |
-| Execution Layer | Superpowers（主） | `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `systematic-debugging` |
-| Execution Layer | GStack（辅） | `qa`, `review` |
+| Decision Layer | GStack (primary) | `plan-ceo-review`, `plan-eng-review`, `plan-design-review`, `plan-devex-review`, `office-hours`, `design-shotgun`, `cso` |
+| Decision Layer | Superpowers (secondary) | `brainstorming` (requirement divergence stage) |
+| Context Layer | GStack (primary) | `context-save`, `context-restore`, `learn`, `document-generate` |
+| Execution Layer | Superpowers (primary) | `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `systematic-debugging` |
+| Execution Layer | GStack (secondary) | `qa`, `review` |
 
-## 6. 复杂度分级
+## 6. Complexity Levels
 
-| 级别 | 适用场景 | 必须阶段 | 可跳过 |
+| Level | Applicable Scenarios | Required Stages | Skippable |
 |:----|:---------|:---------|:-------|
-| L1 | 小修复、变量重命名、文档修正 | IMPLEMENTATION → SELF_REVIEW | DISCOVERY → ARCH_REVIEW |
-| L2 | 新功能、中等重构 | DISCOVERY → ARCH_REVIEW → TASK_DECOMPOSITION → IMPLEMENTATION → SELF_REVIEW | QA → RETRO |
-| L3 | 跨系统、安全敏感、架构变更 | 全流程（含多角色审议、QA、RETRO） | 无 |
+| L1 | Small fixes, variable renames, documentation corrections | IMPLEMENTATION → SELF_REVIEW | DISCOVERY → ARCH_REVIEW |
+| L2 | New features, medium refactoring | DISCOVERY → ARCH_REVIEW → TASK_DECOMPOSITION → IMPLEMENTATION → SELF_REVIEW | QA → RETRO |
+| L3 | Cross-system, security-sensitive, architecture changes | Full process (including multi-role deliberation, QA, RETRO) | None |
 
-## 7. 治理规则
+## 7. Governance Rules
 
-### 7.1 决策冻结
-进入 IMPLEMENTATION 后以下内容冻结：
-- 架构决策
-- 需求范围
-- API 契约
-- 领域边界
+### 7.1 Decision Freeze
+After entering IMPLEMENTATION, the following are frozen:
+- Architecture decisions
+- Requirement scope
+- API contracts
+- Domain boundaries
 
-变更冻结项必须：
-1. 退回决策层重新审议
-2. 更新上下文契约
-3. 重新上下文注水
-4. 评估对已有实现的影响
+Changing a frozen item requires:
+1. Return to the Decision Layer for re-deliberation
+2. Update the context contracts
+3. Re-run context hydration
+4. Assess the impact on existing implementation
 
-### 7.2 核心原则
-1. 思考与实现严格分离
-2. 所有决策必须有记录和理由
-3. 上下文契约是唯一真相来源
-4. 执行时不允许偏离契约
-5. 变更必须走正式流程，不可绕过
+### 7.2 Core Principles
+1. Strict separation of thinking and implementation
+2. Every decision must have a record and rationale
+3. Context contracts are the single source of truth
+4. Execution must not deviate from contracts
+5. Changes must follow the formal process and cannot be bypassed
 
 ---
 
-**关联文档**：PLAN.md (`specs/plans/2026-05-16-three-layer-architecture-restructure.md`)
+**Related document**: PLAN.md (`specs/plans/2026-05-16-three-layer-architecture-restructure.md`)

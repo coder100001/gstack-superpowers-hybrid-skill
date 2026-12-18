@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "GStack 技能同步过滤配置。routed_skills 列表与 SKILL.md 路由表保持同步。",
+  "description": "GStack skill sync filter. Keep routed_skills aligned with the routing table.",
   "gstack": {
     "mode": "routed",
     "routed_skills": [

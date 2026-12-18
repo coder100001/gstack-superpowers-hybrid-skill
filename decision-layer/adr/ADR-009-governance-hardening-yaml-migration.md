@@ -1,61 +1,61 @@
 # ADR-009: Governance Hardening - YAML Truth Source Migration
 
-> **状态**: Approved
-> **日期**: 2026-05-25
-> **复杂度**: L3
+> **Status**: Approved
+> **Date**: 2026-05-25
+> **Complexity**: L3
 
 ---
 
-## 背景
+## Context
 
-当前 `gs-hybrid-v3` 已具备完整状态机、Hard Gate、技能路由和冻结机制，但关键规则仍以文档约束为主，存在"可读但不可强校验"的执行落差。
+`gs-hybrid-v3` currently has a complete state machine, Hard Gates, skill routing, and freeze mechanism, but critical rules are still primarily enforced through documentation, creating an execution gap between "readable" and "strongly verifiable."
 
-现有治理资产：
-- `governance/machine.json` - 状态机定义（JSON 格式）
-- `governance/gates.json` - Gate 定义（JSON 格式）
-- `governance/transition.sh` - 状态跃迁脚本
-- `governance/gates/*.sh` - 6 个 Gate 脚本
-- `schema/skill-routes.yaml` - 技能路由表
+Existing governance assets:
+- `governance/machine.json` - State machine definition (JSON format)
+- `governance/gates.json` - Gate definitions (JSON format)
+- `governance/transition.sh` - State transition script
+- `governance/gates/*.sh` - 6 Gate scripts
+- `schema/skill-routes.yaml` - Skill routing table
 
-## 决策
+## Decision
 
-将 P0 规则转成可执行资产，采用 YAML 作为真相源：
+Convert P0 rules into executable assets and use YAML as the source of truth:
 
-1. **状态机真相源统一**: 创建 `governance/state-machine.yaml` + `scripts/validate-state-machine.sh`
-2. **Hard Gate 可执行化**: 创建 `governance/gates.yaml` + `governance/check-gates.sh`
-3. **技能路由健康检查**: 创建 `scripts/check-skill-routes.sh` + `docs/route-health.md`
+1. **Unify the state machine source of truth**: Create `governance/state-machine.yaml` + `scripts/validate-state-machine.sh`
+2. **Make Hard Gates executable**: Create `governance/gates.yaml` + `governance/check-gates.sh`
+3. **Skill routing health checks**: Create `scripts/check-skill-routes.sh` + `docs/route-health.md`
 
-**迁移策略**: 保留现有 JSON 文件作为备份，新增 YAML 作为真相源。
+**Migration strategy**: Keep the existing JSON files as backups and add YAML as the source of truth.
 
-## 被否决方案
+## Options
 
-| 方案 | 否决理由 |
-|------|---------|
-| 直接删除 JSON，仅保留 YAML | 迁移风险高，需要过渡期验证 |
-| 不做格式迁移，仅增强校验 | 格式不一致（JSON vs YAML）增加维护成本 |
-| 使用数据库存储状态机 | 过度工程化，增加依赖 |
+| Option | Rejection Reason |
+|--------|------------------|
+| Delete JSON directly and keep only YAML | High migration risk; requires validation during a transition period |
+| Do not migrate formats; only strengthen validation | Format inconsistency (JSON vs YAML) increases maintenance cost |
+| Use a database to store the state machine | Over-engineered; adds a dependency |
 
-## 风险与缓解
+## Trade-offs
 
-| 风险 | 等级 | 缓解措施 |
-|------|------|---------|
-| YAML 与 JSON 语义不一致 | Minor | 校验脚本对比两份文件 |
-| Gate 过严阻断正常流程 | Minor | severity 分级 + L1 豁免 |
-| 路由检查误报 | Minor | alias 映射 + error/warning 分离 |
+| Risk | Severity | Mitigation |
+|------|----------|------------|
+| YAML and JSON semantics diverge | Minor | Validation scripts compare the two files |
+| Gates are too strict and block normal workflows | Minor | Severity classification + L1 exemption |
+| Routing checks produce false positives | Minor | Alias mapping + error/warning separation |
 
-## 回滚策略
+## Rollback Strategy
 
-1. 删除新增的 YAML 文件和脚本
-2. 恢复以 `machine.json` 和 `gates.json` 为真相源
-3. 保留失败样例，进入下一轮修复
+1. Delete the newly added YAML files and scripts
+2. Restore `machine.json` and `gates.json` as the sources of truth
+3. Keep the failure samples for the next round of fixes
 
-## 审议结论
+## Approval
 
-- **决策**: Approved
-- **批准条件**: 无
-- **风险登记**: 3 个 Minor 级别风险，已有缓解措施
-- **未解决争议**: 无
+- **Decision**: Approved
+- **Approval Conditions**: None
+- **Risk Register**: 3 Minor-level risks, all with mitigation measures
+- **Open Issues**: None
 
 ---
 
-**关联**: [ADR-001](ADR-001-initial-architecture-framework.md) · [ADR-007](ADR-007-context-hydration-protocol.md)
+**Related Files**: [ADR-001](ADR-001-initial-architecture-framework.md) · [ADR-007](ADR-007-context-hydration-protocol.md)

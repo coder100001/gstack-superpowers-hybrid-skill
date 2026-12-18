@@ -1,137 +1,167 @@
-# AI Engineering Governance System · v5.0
+# AI Engineering Governance System · v7.0
 
-让 AI 编程助手（Claude Code、Codex 等）按规范流程工作，而不是直接写代码。
+A hybrid skill bundle that gives AI coding agents a governed engineering workflow instead of letting them jump straight into code.
 
 [![CI](https://github.com/coder100001/gstack-superpowers-hybrid-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/coder100001/gstack-superpowers-hybrid-skill/actions/workflows/ci.yml)
 
 ---
 
-## 解决的问题
+## Problems this project solves
 
-AI 编程助手很强大，但在实际工程中会反复出现三个问题：
+AI coding agents are powerful, but real projects repeatedly run into the same failure modes:
 
-| 问题 | 表现 | 本系统的处理方式 |
-|------|------|------------------|
-| **跳过程序直接编码** | AI 拿到需求就开始写，写完发现理解错了 | 强制需求确认（`REQUIREMENT_LOCK`）和执行计划确认（`PLAN_CONFIRM`），不确认不准编码 |
-| **边写边改架构** | 写到一半觉得"这里换个方案更好"，结果越改越乱 | 进入实现阶段后锁定架构决策（`decision-freeze`），要改必须先走变更流程 |
-| **跨会话失忆** | 每次新对话 AI 不记得项目约定，反复踩坑 | 进入实现前自动注入项目契约（`CONTEXT_HYDRATION`），包括架构规范、API 约定、测试策略 |
+| Failure mode | What it looks like | How this project handles it |
+|---|---|---|
+| Coding before understanding | The agent starts editing immediately, then discovers it solved the wrong problem | `DEFINE` and `PLAN` require explicit user confirmation before implementation |
+| Architecture drift | The agent changes module boundaries, APIs, or scope halfway through implementation | Decisions are frozen during `IMPLEMENT`; changes must go back through `PLAN` |
+| Lost project context | A new session forgets conventions, constraints, and earlier decisions | `IMPLEMENT` starts with context hydration from specs, ADRs, and coding standards |
 
-如果你遇到过上述任何一个问题，这个项目就是为你准备的。
+The result is a repeatable workflow that keeps requirements, design decisions, implementation, and verification aligned.
 
 ---
 
-## 快速开始
+## Quick start
 
 ```bash
-# 克隆 + 装依赖 + 一键校验
 git clone https://github.com/coder100001/gstack-superpowers-hybrid-skill.git
 cd gstack-superpowers-hybrid-skill
 chmod +x scripts/*.sh governance/*.sh governance/gates/*.sh governance/lib/*.sh
-pip3 install pyyaml 2>/dev/null || true
+
+# Only needed if PyYAML is not already installed
+python3 -m pip install --user pyyaml 2>/dev/null || true
+
 ./scripts/validate-project.sh
 ```
 
-全部退出码为 `0` 即验证通过。
+`validate-project.sh` checks version consistency, documentation references, required directories, and YAML/JSON synchronization. A valid checkout exits with status `0` and reports `All 7 checks passed`.
+
+For installation into Codex, Claude Code, or Trae, see [INSTALL.md](INSTALL.md). For a one-minute prompt-based walkthrough, see [TRY_ME_NOW.md](TRY_ME_NOW.md).
 
 ---
 
-## 工作原理
+## How it works
 
-三个层次，一个目标：**让 AI 在正确的约束下做正确的事。**
+The system separates **what to build**, **what has been agreed**, and **how to execute safely**:
 
+```text
+Decision Layer → Context Layer → Execution Layer
+       ↑                ↑                ↑
+   requirements      contracts        evidence
+   ADRs and plans    hydration        verification
 ```
-决策层（做什么） → 上下文层（共识是什么） → 执行层（如何做好）
-     ↕                       ↕                       ↕
-  需求确认              契约沉淀                 冻结实现
-  方案审议              注水加载                 质量验证
-  计划确认                                        交付检查
+
+| Layer | Question it answers | Primary artifacts |
+|---|---|---|
+| **Decision** | What should we build, and why? | Specs, ADRs, task plans |
+| **Context** | What constraints are already agreed? | Project, architecture, API, test, and constraint specs |
+| **Execution** | How do we implement and verify it safely? | Code, tests, review records, verification evidence |
+| **Bridges** | How do decisions become executable context? | Decision-to-context and context-hydration protocols |
+| **Governance** | How do we prevent invalid transitions and drift? | State machine, gates, schemas, freeze rules |
+
+The authoritative machine-readable files are `governance/state-machine.yaml`, `governance/gates.yaml`, `schema/skill-routes.yaml`, `schema/module-registry.yaml`, `schema/module-load-map.yaml`, and `governance/context-contract.yaml`.
+
+### Five-phase workflow (v7)
+
+The main `gs-hybrid-v3` skill exposes five user-facing phases:
+
+```text
+DEFINE → PLAN → IMPLEMENT → VALIDATE → SHIP
 ```
 
-- **决策层**：确定要做什么、为什么这么做、怎么做。产出：需求文档、架构决策记录（ADR）、执行计划。
-- **上下文层**：把决策层的产出转化为 AI 可加载的契约文件，进入实现前一次性注入。
-- **执行层**：在冻结的决策约束下实现、自审、测试、交付。不允许修改已确认的架构和需求。
+| Phase | What happens | Exit condition |
+|---|---|---|
+| **DEFINE** | Assess complexity, clarify requirements, and write or update the spec | The user explicitly confirms the requirements |
+| **PLAN** | Compare options, record the ADR, decompose tasks, and confirm the plan | The user explicitly confirms the plan |
+| **IMPLEMENT** | Hydrate project context, write tests, and implement under decision freeze | The code and tests are ready for validation |
+| **VALIDATE** | Self-review, run tests, and perform QA where required | Reproducible verification evidence exists |
+| **SHIP** | Run release checks and capture retrospective notes where required | Delivery evidence is complete |
 
-每层之间通过 Gate（门禁）强制校验——不满足条件就不允许进入下一阶段。
+Hard guardrails:
 
-### 复杂度自适应
+- Do not start coding before requirements are confirmed.
+- Do not silently change frozen architecture, scope, API contracts, or domain boundaries.
+- Do not claim completion without reproducible verification evidence.
+- L2 and L3 work cannot skip intermediate phases; L0 has a minimal fast path.
 
-系统根据任务大小自动适配流程深度，小任务不折腾：
+### Complexity levels
 
-| 级别 | 典型场景 | 流程长度 |
-|------|----------|----------|
-| L0 | 改一行配置、修复拼写 | 3 步（IDEA → 实现 → 发布） |
-| L1 | 加个小功能、修个 bug | 5 步，跳过架构审议 |
-| L2 | 新模块、中等功能 | 9 步，标准流程 |
-| L3 | 跨模块重构、复杂功能 | 12 步，完整流程含 QA |
+| Level | Typical scope | Workflow |
+|---|---|---|
+| **L0** | One file, fewer than 10 lines, text or configuration only | Minimal `DEFINE` → `IMPLEMENT` → `SHIP` |
+| **L1** | Small feature or bug fix, fewer than 3 files | `DEFINE` → lightweight `PLAN` → `IMPLEMENT` → `SHIP` |
+| **L2** | New module or medium feature | Full five-phase workflow |
+| **L3** | Cross-module change or architecture, security, or performance risk | Full workflow with deeper validation |
 
 ---
 
-## 一个典型的开发流程
+## Version scopes
 
-假设你要给一个 Web 应用加"用户导出 CSV"功能（L2 复杂度）：
+The repository tracks more than one compatibility boundary:
 
-```
-1. AI 接到需求，进入 DISCOVERY
-   → 澄清：导出范围？权限？格式？性能要求？
-   
-2. 需求确认（REQUIREMENT_LOCK）
-   → Gate 检查：用户确认了需求清单吗？→ 没有就阻断
-   
-3. 架构审议（ARCH_REVIEW）
-   → 方案对比：后端生成 vs 前端流式写入
-   → 产出 ADR：记录选型理由和 trade-off
-   
-4. 任务拆解 + 计划确认（TASK_DECOMPOSITION → PLAN_CONFIRM）
-   → 产出执行计划，用户确认后才放行
-   
-5. 上下文注水（CONTEXT_HYDRATION）
-   → 注入项目已有的架构规范、API 风格、测试要求
-   
-6. 编码实现（IMPLEMENTATION）
-   → 约束：不能修改已确认的 ADR 和 Spec（decision-freeze）
-   → AI 在约束内写代码
-   
-7. 自审 → 发布检查（SELF_REVIEW → SHIP_REVIEW）
-   → 检查：测试存在？验收项有证据？提交信息合规？
-   
-8. 复盘（RETRO）
-   → 记录：这次哪里做得好？下次怎么改进？
-```
+- **Product and skill version**: `v7.0.0`, defined in `project-config.yml` and `skills/hybrid/gs-hybrid-v3/SKILL.md`.
+- **Governance schema**: `v5.0.0`, defined in `governance/state-machine.yaml` and `governance/gates.yaml`. The lower-level governance engine retains a fine-grained state machine for gate and CI tooling.
+- **GStack upstream bundle**: see `gstack-skills/VERSION`.
 
-每个阶段如果失败，AI 会被引导回退到上一个可修正的阶段，而不是直接报错终止。
+The five-phase skill surface is the recommended workflow. The governance YAML remains the machine-readable source for transition and gate behavior.
 
 ---
 
-## 项目结构
+## Repository map
 
-```
-├── governance/              # 治理规则（核心）
-│   ├── state-machine.yaml   #   状态机：定义所有状态和跃迁
-│   ├── gates.yaml           #   Gate：定义所有门禁条件
-│   ├── check-gates.sh       #   Gate 检查入口
-│   └── gates/               #   每个 Gate 的校验脚本
-├── schema/skill-routes.yaml # 技能路由表
-├── skills/                  # AI 技能（按场景分类）
-│   ├── gstack/qa/           #   QA 测试 → 修复 → 验证
-│   ├── gstack/ship/         #   发布检查
-│   ├── gstack/design-review/#   设计审查
-│   └── superpowers/         #   通用开发技能
-├── scripts/                 # 校验和工具脚本
-├── tests/claude-code/       # 集成测试
-└── docs/                    # 文档
-    ├── getting-started.md
-    ├── architecture.md
-    └── glossary.md          # 术语表
+```text
+skills/
+├── superpowers/                 # Upstream engineering-discipline skills
+├── gstack/                      # Upstream review, QA, release, and tooling skills
+├── hybrid/gs-hybrid-v3/         # v7 five-phase entry skill and modules
+└── custom/                      # Local extension point
+
+schema/
+├── skill-routes.yaml            # Machine-readable state-to-skill routing
+├── module-registry.yaml         # Module ID → filename registry
+└── module-load-map.yaml         # State → module and framework-file loading
+
+governance/                      # State machine, gates, freeze rules, and schemas
+bridges/                         # Decision-to-context and context-hydration protocols
+decision-layer/                  # Review protocols and ADRs
+context-layer/                   # Project, architecture, API, test, and constraint specs
+execution-layer/                 # Implementation, review, testing, and validation rules
+scripts/                         # Validation, routing, installation, and sync utilities
+hooks/                           # Session-start integration for supported harnesses
+docs/                            # User and maintainer documentation
 ```
 
 ---
 
-## 下一步
+## Validation
 
-- [快速开始](docs/getting-started.md)——详细的安装和操作指南
-- [架构说明](docs/architecture.md)——三层 + 治理的完整设计
-- [术语表](docs/glossary.md)——ADR、Gate、注水、冻结……一次性搞懂
+```bash
+# Project integrity and YAML/JSON synchronization
+./scripts/validate-project.sh
+
+# Skill front-matter, schema, and route-reference validation
+./scripts/validate-skills.sh
+
+# Module reference and module-load validation
+./scripts/resolve-module-refs.sh --check
+./scripts/validate-module-load.sh
+
+# Governance state machine and YAML/JSON consistency
+./scripts/validate-state-machine.sh
+./scripts/yaml2json.sh --check
+```
+
+Use `./scripts/generate-skills-reference.sh` after changes to skill definitions or routing. Do not edit the generated reference file by hand.
 
 ---
 
-提交 PR 前请阅读 [AGENTS.md](AGENTS.md)（PR 拒绝率 94%）。
+## Documentation
+
+- [Getting Started](docs/getting-started.md) — setup, core concepts, and validation commands
+- [Architecture](docs/architecture.md) — layers, bridges, governance, and module loading
+- [Glossary](docs/glossary.md) — workflow and governance terminology
+- [Skills Reference](docs/skills-reference.md) — generated index of bundled skills
+- [Installation Guide](INSTALL.md) — install, validate, roll back, and uninstall
+- [Maintenance Guide](MAINTENANCE.md) — upstream synchronization and documentation maintenance
+- [Try Me Now](TRY_ME_NOW.md) — minimal prompt-based demonstration
+
+Before opening a pull request, read [AGENTS.md](AGENTS.md). Changes to behavior-shaping skill content require evaluation evidence and explicit user review of the complete diff.

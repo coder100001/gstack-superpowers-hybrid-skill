@@ -1,46 +1,83 @@
-# 文档收敛维护说明（v4.1）
+# Documentation Maintenance (v7.0)
 
-## 目标
+This guide keeps documentation aligned with the implemented workflow and scripts.
 
-确保文档始终与当前治理实现一致，避免出现“文档描述正确但脚本行为已变化”的漂移。
+## Objective
 
-## 真相源
+Prevent documentation drift: the prose should describe the same behavior that the skill, routing, and governance scripts enforce.
 
-以下文件是唯一事实来源：
-- `skills/hybrid/gs-hybrid-v3/SKILL.md`（入口、加载策略、路由摘要）
-- `governance/state-machine.yaml`（状态机）
-- `governance/gates.yaml`（Gate 定义）
-- `schema/skill-routes.yaml`（机器路由）
+## Sources of truth
 
-规则：任何说明文档与上述文件冲突时，以真相源为准。
+The following files take precedence over narrative documentation:
 
-## 维护流程（每次改动后执行）
+| Area | Source |
+|---|---|
+| Skill entry and phase summary | `skills/hybrid/gs-hybrid-v3/SKILL.md` |
+| Phase modules | `skills/hybrid/gs-hybrid-v3/modules/` |
+| Module filename registry | `schema/module-registry.yaml` |
+| State-to-module loading | `schema/module-load-map.yaml` |
+| Governance state machine | `governance/state-machine.yaml` |
+| Gate definitions | `governance/gates.yaml` |
+| Skill routing | `schema/skill-routes.yaml` |
+| Runtime context contract | `governance/context-contract.yaml` |
 
-1. 修改真相源文件（不要先改说明文档）。
-2. 重新生成自动文档：
-   - `./scripts/generate-skills-reference.sh`
-3. 运行一致性校验：
-   - `./scripts/validate-state-machine.sh`
-   - `./governance/check-gates.sh --from TASK_DECOMPOSITION --to PLAN_CONFIRM --level L2`
-   - `./scripts/resolve-skill-routes.sh --category gstack --state QA --level L3 --json`
-   - `./scripts/check-skill-routes.sh`
-   - `./scripts/yaml2json.sh --check`
-4. 最后再更新说明文档：
+If a narrative document conflicts with one of these files, fix the narrative document.
+
+## Documentation workflow
+
+1. Update the relevant source-of-truth file first.
+2. Regenerate generated documentation:
+
+   ```bash
+   ./scripts/generate-skills-reference.sh
+   ```
+
+3. Run the consistency checks:
+
+   ```bash
+   ./scripts/validate-project.sh
+   ./scripts/validate-skills.sh
+   ./scripts/resolve-module-refs.sh --check
+   ./scripts/validate-module-load.sh
+   ./scripts/validate-state-machine.sh
+   ./scripts/yaml2json.sh --check
+   ```
+
+4. Update narrative guides:
    - `README.md`
+   - `INSTALL.md`
    - `docs/getting-started.md`
    - `docs/architecture.md`
+   - `docs/glossary.md`
+   - `MAINTENANCE.md`
+   - `skills/README.md`
 
-## 写作约束
+5. Re-check local links and run the validation commands again.
 
-- `SKILL.md` 保持薄层，不复制状态/Gate 大表。
-- 说明文档不硬编码易漂移统计（如固定数量、固定检查结果样例）。
-- 对流程细节使用“以 YAML 真相源为准”的表述。
-- `docs/route-health.md` 视为生成物，不手动编辑。
+## Writing constraints
 
-## 最小验收标准
+- Keep `SKILL.md` thin; do not duplicate full state or gate tables.
+- Do not hard-code volatile counts or example validation output in narrative docs.
+- Point to YAML/schema files instead of copying machine rules.
+- Treat `docs/skills-reference.md` and `docs/route-health.md` as generated artifacts.
+- Use English for user-facing documentation, skill instructions, and contract descriptions.
+- When translating behavior-shaping skill prompts or contracts, preserve semantics, commands, IDs, and gate conditions; behavioral changes still require evaluation evidence and review.
+- Keep version scopes distinct: product/skill version, governance schema version, and upstream bundle version are separate.
 
-满足以下条件才可认为文档已收敛：
-- 校验命令全部返回 0。
-- 自动生成文档已刷新。
-- README/Getting Started/Architecture 与当前脚本入口一致。
-- 无旧术语残留（例如把 `CONTEXT_HYDRATION` 写成旧命名）。
+## Version scopes
+
+| Version | Location |
+|---|---|
+| Product and skill version | `project-config.yml`, `skills/hybrid/gs-hybrid-v3/SKILL.md` |
+| Governance state machine and gate schema | `governance/state-machine.yaml`, `governance/gates.yaml` |
+| GStack upstream bundle | `gstack-skills/VERSION` |
+
+## Minimum acceptance criteria
+
+Documentation is considered aligned when:
+
+- The core validation scripts pass.
+- `docs/skills-reference.md` has been regenerated.
+- `README.md`, `docs/getting-started.md`, `docs/architecture.md`, and `INSTALL.md` match the current entry points and commands.
+- There are no references to removed modules, obsolete installation paths, or stale workflow terminology.
+- Known validation failures are either fixed or explicitly documented.

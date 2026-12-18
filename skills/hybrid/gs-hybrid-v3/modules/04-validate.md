@@ -1,116 +1,116 @@
-# 04 — VALIDATE: 自审 + QA + 异常处理
+# 04 — VALIDATE: Self-Review + QA + Exception Handling
 
-> 加载时机: IMPLEMENT→VALIDATE 跃迁后。
+> Load timing: After the IMPLEMENT→VALIDATE transition.
 
-## 自审（SELF_REVIEW）
+## Self-Review (SELF_REVIEW)
 
-### 按级别策略
+### Strategy by Level
 
-| 级别 | 审查方式 |
+| Level | Review Method |
 |------|---------|
-| L1 | inline checklist（30s, 合并到 SHIP 阶段） |
-| L2 | inline checklist + requesting-code-review（可选） |
-| L3 | inline + gstack:codex（跨模型审查） |
+| L1 | inline checklist (30s, merged into the SHIP phase) |
+| L2 | inline checklist + requesting-code-review (optional) |
+| L3 | inline + gstack:codex (cross-model review) |
 
-### 最小检查清单（所有级别）
+### Minimum Checklist (All Levels)
 
-- [ ] 实现与 spec/plan 一致，无范围蔓延
-- [ ] 无 TODO/FIXME/XXX 占位符
-- [ ] 命名/注释无歧义
-- [ ] 冻结项未触碰（架构/需求/API/领域边界）
-- [ ] 测试存在且通过
+- [ ] Implementation matches spec/plan with no scope creep
+- [ ] No TODO/FIXME/XXX placeholders
+- [ ] Naming/comments are unambiguous
+- [ ] Frozen items are untouched (architecture/requirements/API/domain boundaries)
+- [ ] Tests exist and pass
 
-### 安全扫描触发条件
+### Security Scan Triggers
 
-| 条件 | 动作 |
+| Condition | Action |
 |------|------|
-| 涉及用户输入 | gstack:cso 输入验证扫描 |
-| 涉及认证/授权 | gstack:cso 身份权限扫描 |
-| 涉及密钥/密码 | gstack:cso 敏感信息扫描 |
-| L3 无条件 | gstack:cso 完整安全扫描 |
+| Involves user input | gstack:cso input validation scan |
+| Involves authentication/authorization | gstack:cso identity and permissions scan |
+| Involves keys/passwords | gstack:cso sensitive information scan |
+| L3 unconditionally | gstack:cso full security scan |
 
-代码规则审查委托 `execution-layer/review.md`。
+Code-rule review is delegated to `execution-layer/review.md`.
 
 ## QA
 
-L2 可选，L3 强制。调用 `gstack:qa` 执行。
+Optional for L2, mandatory for L3. Invoke `gstack:qa` to run it.
 
-QA 验证范围:
-- 验证自审报告完整性
-- 运行完整测试套件
-- 验证测试覆盖率达标
-- 验证边界条件覆盖
-- 安全扫描结果合规
-- 无严重/高危 Bug
+QA verification scope:
+- Verify self-review report completeness
+- Run the full test suite
+- Verify test coverage meets the required threshold
+- Verify boundary condition coverage
+- Security scan results are compliant
+- No critical/high-severity bugs
 
-## 变更流程（决策冻结期间）
+## Change Process (During Decision Freeze)
 
-IMPLEMENT 期间如需要修改冻结项:
-
-```
-记录变更请求 → 暂停实现 → 退回 PLAN → 更新 ADR + spec → 重新注水 → 恢复实现
-```
-
-禁止路径: "我先改再告诉你"、"改动很小不需要走流程"、"用户口头同意了"。
-详见 `governance/decision-freeze.md`。
-
-## 异常处理
-
-### 调试子流程
-
-遇到 Bug 时不跳过治理流程。调试遵循:
-
-1. `systematic-debugging` 负责根因调查（复现 → 证据 → 假设 → 验证）
-2. `gstack:investigate` 负责治理增强（证据记录、冻结项检查、回退判断）
-3. 根因锁定前不得进入修复
+If a frozen item needs to be changed during IMPLEMENT:
 
 ```
-问题进入 → systematic-debugging Phase 1-3 → RCA 证据锁定
-  → 检查是否触碰冻结项
-  → 最小修复计划
-  → 修复 + 验证原问题 + 回归测试
-  → VALIDATE 或退回 PLAN
+Record change request → pause implementation → return to PLAN → update ADR + spec → rehydrate context → resume implementation
 ```
 
-RCA 必须包含: 实际现象、期望行为、复现步骤、根因、修复计划。
+Prohibited paths: "I'll change it first and then tell you," "The change is so small that it doesn't need the process," "The user agreed verbally."
+See `governance/decision-freeze.md` for details.
 
-### 失败重试规则
+## Exception Handling
 
-| 失败次数 | 动作 |
+### Debugging Subprocess
+
+When encountering a bug, do not skip the governance process. Debugging follows:
+
+1. `systematic-debugging` handles root-cause investigation (reproduction → evidence → hypothesis → verification)
+2. `gstack:investigate` provides governance reinforcement (evidence recording, frozen-item checks, rollback decisions)
+3. Do not proceed to a fix before the root cause is locked
+
+```
+Problem intake → systematic-debugging Phase 1-3 → RCA evidence locked
+  → Check whether frozen items are touched
+  → Minimal fix plan
+  → Fix + verify the original problem + regression tests
+  → VALIDATE or return to PLAN
+```
+
+RCA must include: actual symptoms, expected behavior, reproduction steps, root cause, and fix plan.
+
+### Failure Retry Rules
+
+| Failure Count | Action |
 |---------|------|
-| 第 1-2 次 | 回到 IMPLEMENT，补证据后修复重试 |
-| 第 3 次 | 暂停实现，判断是否为架构/计划问题 |
-| 根因涉及 ADR/需求/API/领域边界 | 退回 PLAN |
-| 仅实现细节错误 | 回到 IMPLEMENT 最小修复 |
+| 1st-2nd | Return to IMPLEMENT, add evidence, then fix and retry |
+| 3rd | Pause implementation and determine whether it is an architecture/plan issue |
+| Root cause involves ADR/requirements/API/domain boundaries | Return to PLAN |
+| Implementation detail error only | Return to IMPLEMENT for a minimal fix |
 
-### 状态回退
+### State Rollback
 
-| 当前 | 可回退到 | 条件 |
+| Current | Can Roll Back To | Condition |
 |------|---------|------|
-| VALIDATE | IMPLEMENT | 自审/Qa 发现问题 |
-| IMPLEMENT | PLAN | 决策冻结需要变更 |
-| PLAN | DEFINE | 需求重新澄清 |
-| 任意 | 重新开始 | 用户取消/不可恢复错误 |
+| VALIDATE | IMPLEMENT | Self-review/QA finds an issue |
+| IMPLEMENT | PLAN | A frozen item needs to change |
+| PLAN | DEFINE | Requirements need to be clarified again |
+| Any | Restart | User cancellation / unrecoverable error |
 
-### 回退流程
+### Rollback Process
 
-记录回退原因 → 清理当前状态 → 恢复目标状态 → 通知用户。
+Record rollback reason → clear current state → restore target state → notify the user.
 
-设置 `workflow-state.md` 中的栅栏锁: `rollback_reason`, `rollback_from`, `rollback_to`。
+Set the fence locks in `workflow-state.md`: `rollback_reason`, `rollback_from`, `rollback_to`.
 
-### 中止条件
+### Abort Conditions
 
-- 用户明确要求取消
-- 不可恢复的系统错误
-- 多次重试仍无法通过关键 gate
+- The user explicitly requests cancellation
+- Unrecoverable system error
+- A critical gate still cannot be passed after multiple retries
 
-中止后保存已完成产物（ADR、spec、plan），可从 ABORTED 回到 DEFINE 重新开始。
+After aborting, preserve completed artifacts (ADR, spec, plan); you can restart by returning from ABORTED to DEFINE.
 
-## 自审报告输出模板
+## Self-Review Report Output Template
 
 ```
-## 自审结论
-- 测试充分性: ✅/⚠️/❌
-- 安全性: ✅/⚠️/❌
-- 建议补充: ...
+## Self-Review Conclusion
+- Test adequacy: ✅/⚠️/❌
+- Security: ✅/⚠️/❌
+- Suggested additions: ...
 ```

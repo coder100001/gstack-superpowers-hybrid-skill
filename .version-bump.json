@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "版本号升级配置 — 声明所有需要同步版本号的文件（仅支持 JSON 格式文件，jq 可解析）",
+  "description": "Version bump configuration — declares all files whose versions must stay synchronized (JSON only; parseable by jq)",
   "files": [
     { "path": "gstack-skills/package.json", "field": "version" }
   ],
